@@ -3,231 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lesson Note View | Go-Tegs International School</title>
+  <title>Opening Lesson Note | Go-Tegs International School</title>
   <link rel="icon" type="image/png" href="/assets/img/logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css" />
-  <style>
-    .viewer-layout {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 5rem;
-    }
-
-    .viewer-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-    }
-
-    .viewer-breadcrumb {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .viewer-breadcrumb a {
-      color: var(--primary);
-    }
-
-    .viewer-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .btn-download-note {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 1.25rem;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #ffffff;
-      font-family: var(--font-display);
-      font-size: 0.88rem;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
-      transition: all 0.2s ease;
-    }
-
-    .btn-download-note:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.65rem 1.1rem;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      color: var(--text-main);
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .btn-back:hover {
-      background: var(--bg-alt);
-    }
-
-    .document-card {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 20px;
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-
-    .document-card-header {
-      padding: 1.25rem 1.75rem;
-      border-bottom: 1px solid var(--border-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f8fafc;
-    }
-
-    .document-card-header h1 {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .document-card-header small {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .document-preview-frame {
-      display: block;
-      width: 100%;
-      height: 80vh;
-      min-height: 650px;
-      border: 0;
-      background: #f1f5f9;
-    }
-
-    .document-fallback {
-      padding: 3rem 2rem;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
-    .document-fallback h3 {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      color: var(--text-main);
-      margin-bottom: 0.5rem;
-    }
-  </style>
 </head>
-<body>
-  <div id="navbar-placeholder"></div>
-
-  <main class="viewer-layout">
-    <div class="viewer-top-bar">
-      <div class="viewer-breadcrumb" id="noteBreadcrumb">
-        <a href="/index.html">Home</a> / <a href="/student/lesson-notes/index.html">Lesson Notes</a> / Loading…
-      </div>
-      <div class="viewer-actions">
-        <a href="javascript:history.back()" class="btn-back">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-          <span>Back</span>
-        </a>
-        <a id="btnDownload" href="#" class="btn-download-note" download>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-          <span>Download DOCX</span>
-        </a>
-      </div>
-    </div>
-
-    <section class="document-card">
-      <div class="document-card-header">
-        <h1 id="noteTitle">Loading note…</h1>
-        <small id="documentName">Word Document</small>
-      </div>
-
-      <iframe id="documentFrame" class="document-preview-frame" title="Lesson note preview" allowfullscreen></iframe>
-      
-      <div id="documentFallback" class="document-fallback" hidden>
-        <h3>Document Preview</h3>
-        <p>Your browser could not render the online document frame. You can download the complete Word document directly.</p>
-        <a id="btnFallbackDownload" href="#" class="btn-download-note" style="margin-top:1rem;display:inline-flex;" download>
-          Download Note File
-        </a>
-      </div>
-    </section>
+<body style="min-height:100vh;display:grid;place-items:center;background:#f8fafc;font-family:Inter,system-ui,sans-serif;">
+  <main style="max-width:480px;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:2rem;box-shadow:0 12px 30px rgba(15,23,42,.06);">
+    <h1 style="margin:0 0 .5rem;font-size:1.3rem;color:#0f172a;">Opening Lesson Note…</h1>
+    <p id="redirectMsg" style="margin:0 0 1rem;color:#64748b;font-size:.92rem;">Redirecting you to the protected lesson note page.</p>
+    <a href="/student/lesson-notes/index.html" style="display:inline-block;padding:.65rem 1.2rem;border-radius:999px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;">Back to Lesson Notes</a>
   </main>
-
-  <div id="footer-placeholder"></div>
-
-  <script src="/assets/js/main.js"></script>
   <script>
-    (function(){
+    (function () {
       const params = new URLSearchParams(window.location.search);
       const className = params.get('class') || '';
       const term = params.get('term') || '';
       const subject = params.get('subject') || '';
-
-      function slug(v){
-        return String(v || '').trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+      if (!className || !term || !subject) {
+        window.location.replace('/student/lesson-notes/index.html');
+        return;
       }
-
-      function sectionForClass(v){
-        return String(v || '').toLowerCase().startsWith('jss') ? 'jss' : 'ss';
-      }
-
-      function classFolder(v){
-        const m = String(v || '').trim().toLowerCase().match(/(jss|sss|ss)\s*([1-3])/i);
-        return m ? `${m[1].toLowerCase() === 'jss' ? 'jss' : 'ss'}${m[2]}` : slug(v);
-      }
-
-      function termFolder(v){
-        const m = String(v || '').match(/(1|2|3)/);
-        return m ? `term${m[1]}` : slug(v);
-      }
-
-      function documentUrl(){
-        const sec = sectionForClass(className);
-        const kls = classFolder(className);
-        const tf = termFolder(term);
-        const file = `${subject.trim()}.docx`;
-        return `/lesson-notes/documents/${sec}/${kls}/${tf}/${encodeURIComponent(file)}`;
-      }
-
-      const fileUrl = documentUrl();
-      document.title = `${subject || 'Lesson Note'} | Go-Tegs International School`;
-      document.getElementById('noteTitle').textContent = `${subject} — ${className} (${term})`;
-      document.getElementById('documentName').textContent = `${subject}.docx`;
-      document.getElementById('btnDownload').href = fileUrl;
-      document.getElementById('btnDownload').download = `${subject}.docx`;
-      document.getElementById('btnFallbackDownload').href = fileUrl;
-      document.getElementById('noteBreadcrumb').innerHTML = `
-        <a href="/index.html">Home</a> / <a href="/student/lesson-notes/index.html">Lesson Notes</a> / <strong>${className}</strong> / <strong>${term}</strong> / ${subject}
-      `;
-
-      // Live Office Viewer
-      const viewer = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + fileUrl)}`;
-      const frame = document.getElementById('documentFrame');
-      const fallback = document.getElementById('documentFallback');
-      frame.src = viewer;
-
-      frame.addEventListener('error', () => {
-        frame.hidden = true;
-        fallback.hidden = false;
-      });
+      const slug = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      const arm = String(className).trim().toLowerCase().startsWith('jss') ? 'jss' : 'sss';
+      const cm = String(className).trim().toLowerCase().match(/(jss|sss|ss)\s*([1-3])/i);
+      const cls = cm ? `${cm[1].toLowerCase() === 'jss' ? 'jss' : 'sss'}${cm[2]}` : slug(className);
+      const tm = String(term).match(/(1|2|3)/);
+      const tf = tm ? `term${tm[1]}` : slug(term);
+      window.location.replace(`/lesson-notes/${arm}/${cls}/${tf}/${slug(subject)}.html`);
     })();
   </script>
 </body>

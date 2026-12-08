@@ -1,0 +1,396 @@
+/* ==========================================================================
+   Go-Tegs Protected Lesson Note Page Stylesheet
+   - Clean textbook typography & visual equation rendering (fractions, roots, powers)
+   - Strict anti-copy & anti-print/download protections
+   ========================================================================== */
+
+html.note-protected,
+body.note-protected {
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-body, 'Inter', system-ui, -apple-system, sans-serif);
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+body.note-protected * {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+body.note-protected img,
+body.note-protected svg {
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+}
+
+/* Completely block printing or Save-as-PDF */
+@media print {
+  html,
+  body,
+  body.note-protected,
+  .note-page-shell,
+  .note-document {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+}
+
+.note-page-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4.5rem;
+  box-sizing: border-box;
+}
+
+.note-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.note-breadcrumb {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+}
+
+.note-breadcrumb a {
+  color: var(--primary, #2563eb);
+  text-decoration: none;
+}
+
+.note-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.note-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.note-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--border-light, #e2e8f0);
+  color: var(--text-main, #0f172a);
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: all 0.18s ease;
+}
+
+.note-back-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.note-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  color: #1d4ed8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Main Lesson Note Card */
+.note-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.note-card-hero {
+  background: linear-gradient(135deg, #090d16 0%, #0f172a 55%, #1e293b 100%);
+  color: #ffffff;
+  padding: 2rem clamp(1.25rem, 3.5vw, 2.75rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.note-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.25);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.75rem;
+}
+
+.note-card-hero h1 {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 0.4rem;
+  letter-spacing: -0.02em;
+}
+
+.note-hero-meta {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.note-document {
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  line-height: 1.78;
+  font-size: 1rem;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.note-document h2 {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 2.1rem 0 0.85rem;
+  padding: 0.65rem 1rem;
+  background: #f8fafc;
+  border-left: 4px solid #2563eb;
+  border-radius: 0 10px 10px 0;
+  letter-spacing: -0.01em;
+}
+
+.note-document h2:first-child {
+  margin-top: 0;
+}
+
+.note-document h3 {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  margin: 1.5rem 0 0.55rem;
+}
+
+.note-document p {
+  margin: 0 0 0.85rem;
+  color: #1e293b;
+}
+
+.note-document p.note-lead {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.note-document ul,
+.note-document ol {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.note-document li {
+  margin-bottom: 0.4rem;
+}
+
+/* Tables inside Lesson Notes */
+.note-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.note-content-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  text-align: left;
+  background: #ffffff;
+}
+
+.note-content-table th,
+.note-content-table td {
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #f1f5f9;
+  vertical-align: top;
+}
+
+.note-content-table th:last-child,
+.note-content-table td:last-child {
+  border-right: none;
+}
+
+.note-content-table tr:first-child td,
+.note-content-table thead th {
+  background: #f1f5f9;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.note-content-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Embedded Figures */
+.note-figure {
+  margin: 1.25rem 0;
+  text-align: center;
+}
+
+.note-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+/* ==========================================================================
+   Mathematical Equation & Formula Rendering (Zero raw equation text)
+   ========================================================================== */
+.math-expr {
+  font-family: 'Cambria Math', 'Latin Modern Math', 'STIX Two Math', 'Times New Roman', Georgia, serif;
+  font-size: 1.06em;
+  color: #0f172a;
+  white-space: normal;
+}
+
+.note-document sup,
+.note-document sub {
+  font-size: 0.74em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.note-document sup {
+  top: -0.45em;
+}
+
+.note-document sub {
+  bottom: -0.25em;
+}
+
+/* Stacked Mathematical Fraction */
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.22em;
+  line-height: 1.15;
+  font-size: 0.92em;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', Georgia, serif;
+}
+
+.math-frac .math-num {
+  display: block;
+  padding: 0 0.28em 0.12em;
+  border-bottom: 1.5px solid #0f172a;
+  text-align: center;
+}
+
+.math-frac .math-den {
+  display: block;
+  padding: 0.12em 0.28em 0;
+  text-align: center;
+}
+
+/* Square Root / Radical with Overline Vinculum */
+.math-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 0.12em;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', Georgia, serif;
+}
+
+.math-sqrt .math-rad {
+  font-size: 1.15em;
+  line-height: 1;
+  padding-right: 0.06em;
+  font-weight: 500;
+}
+
+.math-sqrt .math-radicand {
+  border-top: 1.5px solid #0f172a;
+  padding: 0.05em 0.22em 0 0.12em;
+  line-height: 1.25;
+}
+
+/* Highlighted standalone equation line */
+p.math-line {
+  background: #f8fafc;
+  border-left: 3px solid #cbd5e1;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0 8px 8px 0;
+  margin: 0.55rem 0 0.85rem;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', Georgia, serif;
+  font-size: 1.05rem;
+}
+
+/* Protection Toast */
+.note-protect-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1.2rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.note-protect-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 700px) {
+  .note-page-shell {
+    padding: 1.25rem 0.75rem 3.5rem;
+  }
+  .note-document {
+    padding: 1.2rem 1rem;
+    font-size: 0.96rem;
+  }
+}

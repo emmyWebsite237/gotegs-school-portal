@@ -621,25 +621,6 @@ table.notes-table tbody tr:hover td {
   transform: translateY(-1px);
 }
 
-.btn-note-download {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #f1f5f9;
-  border: 1px solid var(--border-light);
-  color: var(--text-main);
-  transition: all 0.18s ease;
-}
-
-.btn-note-download:hover {
-  background: #e2e8f0;
-  color: var(--primary);
-  transform: scale(1.05);
-}
-
 .note-checking {
   font-size: 0.82rem;
   color: var(--text-muted);
