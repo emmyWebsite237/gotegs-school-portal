@@ -33,8 +33,16 @@ const SUBJECT_MAP = {
 };
 
 function calculateGrade(avg) {
-  if (avg >= 75) return "A1"; if (avg >= 70) return "B2"; if (avg >= 65) return "B3";
-  if (avg >= 60) return "C4"; if (avg >= 50) return "C6"; if (avg >= 45) return "D7"; return "F9";
+  const n = Number(avg);
+  if (n >= 75) return "A1";
+  if (n >= 70) return "B2";
+  if (n >= 65) return "B3";
+  if (n >= 60) return "C4";
+  if (n >= 55) return "C5";
+  if (n >= 50) return "C6";
+  if (n >= 45) return "D7";
+  if (n >= 40) return "E8";
+  return "F9";
 }
 
 async function fetchClassStudents(tableName, className) {

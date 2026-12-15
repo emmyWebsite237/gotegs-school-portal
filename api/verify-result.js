@@ -53,20 +53,39 @@ export default async function handler(req, res) {
     if (settingsError) throw settingsError;
     const currentYear = settings?.year || '';
 
-    const subjectBases = Object.keys(student)
-      .filter(key => key.endsWith('_mtt'))
-      .map(key => key.replace(/_mtt$/, ''));
+    const SECTION_SUBJECTS = {
+      jss_students: [
+        'english', 'maths', 'basic_science', 'basic_tech', 'bus_stud', 'agric', 'social_stud',
+        'home_econs', 'sec_edu', 'french', 'music', 'dic', 'history', 'cmp', 'phe', 'cca', 'lit'
+      ],
+      sss_students: [
+        'maths', 'english', 'civic', 'physics', 'chem', 'bio', 'fmath', 'dp', 'econs', 'agric',
+        'crs', 'catering_c_p', 'digital_tech', 'dic', 'lit_in_eng'
+      ]
+    };
 
-    const seen = new Set();
-    const scores = subjectBases
-      .filter(base => !seen.has(base) && (seen.add(base), true))
+    const extraBases = [];
+    const seen = new Set(SECTION_SUBJECTS[tableName] || []);
+    for (const key of Object.keys(student)) {
+      if (key.endsWith('_mtt') || key.endsWith('_exam')) {
+        const base = key.replace(/_(mtt|exam)$/, '');
+        if (!seen.has(base)) {
+          seen.add(base);
+          extraBases.push(base);
+        }
+      }
+    }
+
+    const orderedBases = [...(SECTION_SUBJECTS[tableName] || []), ...extraBases];
+    const hasScore = v => v !== null && v !== undefined && v !== '';
+    const scores = orderedBases
       .map(base => {
         const mttValue = student[`${base}_mtt`];
         const examValue = student[`${base}_exam`];
-        if (mttValue === null || mttValue === undefined || examValue === null || examValue === undefined) return null;
-        const mtt = Number(mttValue);
-        const exam = Number(examValue);
-        return { subject: base, mtt, exam, total: mtt + exam };
+        if (!hasScore(mttValue) && !hasScore(examValue)) return null;
+        const mtt = hasScore(mttValue) ? Number(mttValue) : null;
+        const exam = hasScore(examValue) ? Number(examValue) : null;
+        return { subject: base, mtt, exam, total: (mtt ?? 0) + (exam ?? 0) };
       })
       .filter(Boolean);
 

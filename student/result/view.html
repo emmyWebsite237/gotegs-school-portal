@@ -9,10 +9,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-.report-wrap{box-sizing:border-box;width:calc(100vw - var(--portal-rail-width));max-width:none;margin-left:var(--portal-rail-width)!important;padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem!important;}
+body.student-shell-page{display:block;padding:0;align-items:stretch;}
+.report-wrap{box-sizing:border-box;width:calc(100% - var(--portal-rail-width));max-width:none;margin-left:var(--portal-rail-width)!important;padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem!important;}
 .report-card{width:100%;max-width:850px;margin:0 auto;box-sizing:border-box;}
 @media(max-width:1100px){.report-card{max-width:760px}.report-table th,.report-table td{padding:6px;font-size:12px}}
-@media(max-width:899px){.report-wrap{width:100%;margin-left:0!important;padding:1rem .65rem 2rem!important}.report-card{max-width:100%;overflow:auto}}
+@media(max-width:960px){.report-wrap{width:100%;margin-left:0!important;padding:1rem .65rem 2rem!important}.report-card:not(.canvas-clone){width:100%;max-width:100%;zoom:1;overflow-x:auto}}
 </style>
 </head>
 <body class="student-shell-page">
@@ -102,8 +103,14 @@
       bus_stud: "Business Studies", cmp: "Computer Studies", phe: "P.H.E", cca: "C.C.A",
       social_stud: "Social Studies", home_econs: "Home Economics", yoruba: "Yoruba", french: "French",
       sec_edu: "Security Education", lit_in_eng: "Literature in English", music: "Music", dic: "Diction",
-      history: "History", catering_c_p: "Catering and Craft Practice",
+      history: "History", catering_c_p: "Catering and Craft Practice", digital_tech: "Digital Technology"
     };
+
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function formatSubjectName(code) {
+      if (subjectNames[code]) return subjectNames[code];
+      return String(code || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
 
     function getGradeInfo(score) {
       if (score >= 75) return { g: "A1", c: "Excellent" };
@@ -143,27 +150,29 @@
 
       let rows = '';
       let total = 0;
-      (data.scores || []).forEach((s) => {
-        total += s.total;
-        const info = getGradeInfo(s.total);
+      const scores = data.scores || [];
+      scores.forEach((s) => {
+        const subTotal = Number(s.total ?? ((s.mtt ?? 0) + (s.exam ?? 0)));
+        total += subTotal;
+        const info = getGradeInfo(subTotal);
         rows += `<tr>
-          <td>${subjectNames[s.subject] || s.subject}</td>
-          <td style="text-align:center;">${s.mtt}</td>
-          <td style="text-align:center;">${s.exam}</td>
-          <td style="text-align:center; font-weight:bold;">${s.total}</td>
-          <td style="text-align:center;">${s.total}%</td>
-          <td style="text-align:center; font-weight:bold;">${info.g}</td>
+          <td>${esc(formatSubjectName(s.subject))}</td>
+          <td style="text-align:center;">${s.mtt === null || s.mtt === undefined || s.mtt === '' ? '—' : esc(s.mtt)}</td>
+          <td style="text-align:center;">${s.exam === null || s.exam === undefined || s.exam === '' ? '—' : esc(s.exam)}</td>
+          <td style="text-align:center; font-weight:bold;">${esc(subTotal)}</td>
+          <td style="text-align:center;">${esc(subTotal)}%</td>
+          <td style="text-align:center; font-weight:bold;">${esc(info.g)}</td>
         </tr>`;
       });
-      const count = (data.scores || []).length;
-      const mean = count ? (total / count).toFixed(1) : 0;
+      const count = scores.length;
+      const mean = count ? (total / count).toFixed(1) : '0.0';
 
-      document.getElementById('resBody').innerHTML = rows;
+      document.getElementById('resBody').innerHTML = rows || '<tr><td colspan="6" style="text-align:center;">No result marks entered yet.</td></tr>';
       document.getElementById('resObtainable').textContent = count * 100;
       document.getElementById('resTotal').textContent = total;
       document.getElementById('resMean').textContent = mean + '%';
-      document.getElementById('resGrade').textContent = getGradeInfo(mean).g;
-      document.getElementById('dispPrincipal').textContent = getPrincipalComment(parseFloat(mean));
+      document.getElementById('resGrade').textContent = getGradeInfo(parseFloat(mean)).g;
+      document.getElementById('dispPrincipal').textContent = data.principal_remark || getPrincipalComment(parseFloat(mean));
       document.getElementById('dispTime').textContent = 'Generated: ' + new Date().toLocaleString();
     }
 
