@@ -49,9 +49,10 @@ export default async function handler(req, res) {
     if (countError) console.error('Could not increment result check:', countError);
 
     const { data: settings, error: settingsError } = await supabase
-      .from('admin_portal').select('year').order('id', { ascending: true }).limit(1).maybeSingle();
+      .from('admin_portal').select('year,active_term').order('id', { ascending: true }).limit(1).maybeSingle();
     if (settingsError) throw settingsError;
     const currentYear = settings?.year || '';
+    const currentTerm = settings?.active_term || 'First Term';
 
     const SECTION_SUBJECTS = {
       jss_students: [
@@ -96,6 +97,7 @@ export default async function handler(req, res) {
       dept: student.dept || null,
       section: tableName,
       year: currentYear,
+      term: currentTerm,
       is_paid: student.is_paid,
       opened: student.opened ?? 0,
       present: student.present ?? 0,

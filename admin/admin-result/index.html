@@ -3,11 +3,749 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manage Students &amp; Results | Admin | Go-Tegs</title>
-  <meta http-equiv="refresh" content="0; url=/admin/admin-records/index.html" />
+  <title>Results Broadsheet | Admin | Go-Tegs International School</title>
+  <link rel="icon" type="image/png" href="/assets/img/logo.png" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <link rel="stylesheet" href="/assets/css/admin.css" />
+  <link rel="stylesheet" href="/assets/css/report.css" />
+  <link rel="stylesheet" href="/assets/css/admin-results.css" />
 </head>
 <body>
-  <p>Manage Results has been combined with Student Records. <a href="/admin/admin-records/index.html">Open Students &amp; Results</a></p>
-  <script>window.location.replace('/admin/admin-records/index.html');</script>
+  <main class="results-eco">
+    <div class="eco-topbar">
+      <div>
+        <span class="eco-eyebrow">Admin / Results Ecosystem</span>
+        <h1>Class Results Broadsheet</h1>
+        <p>Pick a class and term, then enter or review scores across the entire class in a spreadsheet-style broadsheet. Changes sync automatically when saved to the live term.</p>
+      </div>
+      <div class="eco-nav-actions">
+        <a class="eco-btn" id="ledgerShortcut" href="/admin/admin-records/jss/index.html">Class Ledgers</a>
+        <a class="eco-btn" href="/admin/admin-results-pdf/index.html">Print Result PDFs</a>
+        <a class="eco-btn" href="/admin/admin-records/index.html">Manage Students</a>
+        <a class="eco-btn" href="/admin/index.html">Back to Admin</a>
+      </div>
+    </div>
+
+    <section class="eco-pickers" aria-label="Select class and term">
+      <div class="eco-panel">
+        <div class="eco-panel-head">
+          <div class="eco-panel-title">
+            <span class="eco-step-badge">1</span>
+            <span>Pick Class</span>
+          </div>
+          <span class="eco-panel-meta" id="sectionBadge">Junior Secondary</span>
+        </div>
+        <div class="class-grid" id="classGrid">
+          <button type="button" class="class-tile" data-class="JSS 1"><strong>JSS 1</strong><span data-count="JSS 1">0 students</span></button>
+          <button type="button" class="class-tile" data-class="JSS 2"><strong>JSS 2</strong><span data-count="JSS 2">0 students</span></button>
+          <button type="button" class="class-tile" data-class="JSS 3"><strong>JSS 3</strong><span data-count="JSS 3">0 students</span></button>
+          <button type="button" class="class-tile" data-class="SSS 1"><strong>SSS 1</strong><span data-count="SSS 1">0 students</span></button>
+          <button type="button" class="class-tile" data-class="SSS 2"><strong>SSS 2</strong><span data-count="SSS 2">0 students</span></button>
+          <button type="button" class="class-tile" data-class="SSS 3"><strong>SSS 3</strong><span data-count="SSS 3">0 students</span></button>
+        </div>
+      </div>
+
+      <div class="eco-panel">
+        <div class="eco-panel-head">
+          <div class="eco-panel-title">
+            <span class="eco-step-badge">2</span>
+            <span>Pick Term</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span class="eco-panel-meta" id="sessionYearLabel">Session: —</span>
+            <button type="button" class="eco-btn eco-btn--emerald" id="setTermLiveBtn" style="padding:0.35rem 0.7rem;font-size:0.72rem;">Set Selected Term Live</button>
+          </div>
+        </div>
+        <div class="term-grid" id="termGrid">
+          <button type="button" class="term-tile" data-term="First Term"><strong>First Term</strong><span class="term-pill" data-term-pill="First Term">Stored</span></button>
+          <button type="button" class="term-tile" data-term="Second Term"><strong>Second Term</strong><span class="term-pill" data-term-pill="Second Term">Stored</span></button>
+          <button type="button" class="term-tile" data-term="Third Term"><strong>Third Term</strong><span class="term-pill" data-term-pill="Third Term">Stored</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="eco-kpis" aria-label="Class summary">
+      <div class="kpi-card"><small>Students</small><strong id="kpiStudents">0</strong></div>
+      <div class="kpi-card"><small>Subjects</small><strong id="kpiSubjects">0</strong></div>
+      <div class="kpi-card"><small>Entered Scores</small><strong id="kpiEntered">0</strong></div>
+      <div class="kpi-card"><small>Class Mean</small><strong id="kpiMean">0.0%</strong></div>
+      <div class="kpi-card"><small>Top Student</small><strong id="kpiTop">—</strong></div>
+      <div class="kpi-card"><small>Paid / Access</small><strong id="kpiFlags">0 / 0</strong></div>
+    </section>
+
+    <div class="broadsheet-toolbar">
+      <div class="mode-tabs" role="tablist" aria-label="Broadsheet view mode">
+        <button type="button" class="mode-tab is-active" data-mode="split">MTT + Exam</button>
+        <button type="button" class="mode-tab" data-mode="mtt">MTT Only (/40)</button>
+        <button type="button" class="mode-tab" data-mode="exam">Exam Only (/60)</button>
+        <button type="button" class="mode-tab" data-mode="totals">Totals &amp; Grades</button>
+      </div>
+
+      <select class="tool-select" id="subjectFocus" aria-label="Filter subject columns">
+        <option value="all">All Subjects</option>
+      </select>
+
+      <input class="tool-input" id="studentFilter" type="search" placeholder="Filter student or dept…" aria-label="Filter students" style="min-width:190px;" />
+
+      <div class="opened-bulk" title="Apply school opened days across every student in this class">
+        <span style="font-size:0.7rem;font-weight:800;color:#64748b;padding-left:0.25rem;">Opened:</span>
+        <input id="bulkOpened" type="number" min="0" step="1" placeholder="Days" />
+        <button type="button" class="eco-btn" id="applyOpenedBtn" style="padding:0.32rem 0.6rem;font-size:0.72rem;">Fill Class</button>
+      </div>
+
+      <div class="toolbar-right">
+        <span class="dirty-pill" id="dirtyPill">0 unsaved changes</span>
+        <button type="button" class="eco-btn" id="reloadBtn">Reload</button>
+        <button type="button" class="eco-btn eco-btn--primary" id="saveAllBtn" disabled>Save Broadsheet</button>
+      </div>
+    </div>
+
+    <div class="sheet-shell">
+      <div class="sheet-scroll" id="sheetScroll">
+        <div class="eco-empty">Loading broadsheet…</div>
+      </div>
+      <div class="sheet-status-bar">
+        <span id="statusMsg" role="status" aria-live="polite">Ready.</span>
+        <span>Tip: Use Arrow keys or Tab/Enter to move across cells. MTT max = 40, Exam max = 60.</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="preview-backdrop" id="previewBackdrop" aria-hidden="true">
+    <div class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="preview-dialog-head">
+        <h3 id="previewTitle">Student Report Preview</h3>
+        <button type="button" class="eco-btn" id="closePreviewBtn">Close</button>
+      </div>
+      <div id="previewCardMount"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/main.js"></script>
+  <script>
+    (() => {
+      const SUBJECT_META = {
+        english: { name: 'English Language', code: 'ENG' },
+        maths: { name: 'Mathematics', code: 'MTH' },
+        basic_science: { name: 'Basic Science', code: 'BSC' },
+        basic_tech: { name: 'Basic Technology', code: 'BTH' },
+        bus_stud: { name: 'Business Studies', code: 'BST' },
+        agric: { name: 'Agricultural Science', code: 'AGS' },
+        social_stud: { name: 'Social Studies', code: 'SOS' },
+        home_econs: { name: 'Home Economics', code: 'HEC' },
+        sec_edu: { name: 'Security Education', code: 'SEC' },
+        civic: { name: 'Civic Education', code: 'CIV' },
+        crs: { name: 'C.R.S', code: 'CRS' },
+        french: { name: 'French', code: 'FRE' },
+        yoruba: { name: 'Yoruba', code: 'YOR' },
+        music: { name: 'Music', code: 'MUS' },
+        dic: { name: 'Diction', code: 'DIC' },
+        history: { name: 'History', code: 'HIS' },
+        cmp: { name: 'Computer Studies', code: 'CMP' },
+        phe: { name: 'P.H.E', code: 'PHE' },
+        cca: { name: 'C.C.A', code: 'CCA' },
+        lit: { name: 'Literature', code: 'LIT' },
+        physics: { name: 'Physics', code: 'PHY' },
+        chem: { name: 'Chemistry', code: 'CHM' },
+        bio: { name: 'Biology', code: 'BIO' },
+        fmath: { name: 'Further Mathematics', code: 'FMT' },
+        dp: { name: 'Data Processing', code: 'D.P' },
+        econs: { name: 'Economics', code: 'ECO' },
+        catering_c_p: { name: 'Catering & Craft', code: 'CAT' },
+        digital_tech: { name: 'Digital Technology', code: 'D.TEC' },
+        lit_in_eng: { name: 'Lit. in English', code: 'LIT' }
+      };
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const token = () => sessionStorage.getItem('gotegs_admin_token') || '';
+
+      function gradeInfo(score) {
+        const n = Number(score);
+        if (n >= 75) return { g: 'A1', cls: 'grade-a' };
+        if (n >= 70) return { g: 'B2', cls: 'grade-b' };
+        if (n >= 65) return { g: 'B3', cls: 'grade-b' };
+        if (n >= 60) return { g: 'C4', cls: 'grade-c' };
+        if (n >= 55) return { g: 'C5', cls: 'grade-c' };
+        if (n >= 50) return { g: 'C6', cls: 'grade-c' };
+        if (n >= 45) return { g: 'D7', cls: 'grade-d' };
+        if (n >= 40) return { g: 'E8', cls: 'grade-d' };
+        return { g: 'F9', cls: 'grade-f' };
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const validClasses = ['JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3'];
+      const validTerms = ['First Term', 'Second Term', 'Third Term'];
+
+      const state = {
+        selectedClass: validClasses.includes(params.get('class')) ? params.get('class') : 'JSS 1',
+        selectedTerm: validTerms.includes(params.get('term')) ? params.get('term') : '',
+        activeTerm: 'First Term',
+        year: '',
+        section: 'jss_students',
+        subjects: [],
+        students: [],
+        viewMode: 'split',
+        focusSubject: 'all',
+        search: '',
+        dirtyIds: new Set(),
+        dirtyCells: new Set()
+      };
+
+      async function api(payload) {
+        const res = await fetch('/api/admin-students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Request failed.');
+        return data;
+      }
+
+      function setStatus(text, tone = '#475569') {
+        const el = document.getElementById('statusMsg');
+        el.textContent = text;
+        el.style.color = tone;
+      }
+
+      function markDirty(studentId, cellKey = '') {
+        state.dirtyIds.add(String(studentId));
+        if (cellKey) state.dirtyCells.add(cellKey);
+        updateDirtyIndicator();
+      }
+
+      function updateDirtyIndicator() {
+        const count = state.dirtyIds.size;
+        const pill = document.getElementById('dirtyPill');
+        const btn = document.getElementById('saveAllBtn');
+        pill.textContent = `${count} modified student${count === 1 ? '' : 's'}`;
+        pill.classList.toggle('is-visible', count > 0);
+        btn.disabled = count === 0;
+      }
+
+      function studentSummary(st) {
+        let total = 0;
+        let graded = 0;
+        for (const base of state.subjects) {
+          const m = st.scores[`${base}_mtt`];
+          const e = st.scores[`${base}_exam`];
+          const has = (m !== null && m !== undefined && m !== '') || (e !== null && e !== undefined && e !== '');
+          if (has) {
+            total += Number(m || 0) + Number(e || 0);
+            graded++;
+          }
+        }
+        const mean = graded ? total / graded : 0;
+        return { total, graded, mean };
+      }
+
+      function updateKPIs() {
+        const students = state.students;
+        document.getElementById('kpiStudents').textContent = String(students.length);
+        document.getElementById('kpiSubjects').textContent = String(state.subjects.length);
+
+        let entered = 0;
+        let meanSum = 0;
+        let meanCount = 0;
+        let topName = '—';
+        let topMean = -1;
+        let paidCnt = 0;
+        let accessCnt = 0;
+
+        for (const st of students) {
+          if (st.is_paid) paidCnt++;
+          if (st.can_check_result) accessCnt++;
+          const sum = studentSummary(st);
+          entered += sum.graded;
+          if (sum.graded > 0) {
+            meanSum += sum.mean;
+            meanCount++;
+            if (sum.mean > topMean) {
+              topMean = sum.mean;
+              topName = `${st.full_name} (${sum.mean.toFixed(1)}%)`;
+            }
+          }
+        }
+
+        const classMean = meanCount ? (meanSum / meanCount).toFixed(1) + '%' : '0.0%';
+        document.getElementById('kpiEntered').textContent = `${entered} / ${students.length * state.subjects.length}`;
+        document.getElementById('kpiMean').textContent = classMean;
+        document.getElementById('kpiTop').textContent = topName;
+        document.getElementById('kpiFlags').textContent = `${paidCnt} / ${accessCnt}`;
+      }
+
+      function updatePickersUI(classCounts = {}) {
+        document.querySelectorAll('.class-tile').forEach(btn => {
+          const cls = btn.dataset.class;
+          btn.classList.toggle('is-active', cls === state.selectedClass);
+          const cntEl = btn.querySelector('[data-count]');
+          if (cntEl && cls in classCounts) {
+            const n = Number(classCounts[cls] || 0);
+            cntEl.textContent = `${n} student${n === 1 ? '' : 's'}`;
+          }
+        });
+
+        document.getElementById('sectionBadge').textContent = state.section === 'sss_students' ? 'Senior Secondary' : 'Junior Secondary';
+        document.getElementById('sessionYearLabel').textContent = `Session: ${state.year || 'Not set'}`;
+
+        const clsSlug = state.selectedClass.toLowerCase().replace(/\s+/g, '');
+        const armSlug = state.section === 'sss_students' ? 'sss' : 'jss';
+        document.getElementById('ledgerShortcut').href = `/admin/admin-records/${armSlug}/${clsSlug}/index.html`;
+
+        document.querySelectorAll('.term-tile').forEach(btn => {
+          const term = btn.dataset.term;
+          btn.classList.toggle('is-active', term === state.selectedTerm);
+          const pill = btn.querySelector('[data-term-pill]');
+          if (pill) {
+            const isLive = term === state.activeTerm;
+            pill.textContent = isLive ? 'Live for Students' : 'Stored';
+            pill.classList.toggle('is-live', isLive);
+          }
+        });
+
+        const liveBtn = document.getElementById('setTermLiveBtn');
+        const alreadyLive = state.selectedTerm === state.activeTerm;
+        liveBtn.disabled = alreadyLive;
+        liveBtn.textContent = alreadyLive ? `${state.selectedTerm} Is Live` : `Set ${state.selectedTerm} Live`;
+      }
+
+      function populateSubjectDropdown() {
+        const sel = document.getElementById('subjectFocus');
+        const prev = state.focusSubject;
+        sel.innerHTML = '<option value="all">All Subjects (' + state.subjects.length + ')</option>' +
+          state.subjects.map(b => {
+            const meta = SUBJECT_META[b] || { name: b, code: b.toUpperCase() };
+            return `<option value="${esc(b)}">${esc(meta.name)} (${esc(meta.code)})</option>`;
+          }).join('');
+        sel.value = state.subjects.includes(prev) ? prev : 'all';
+        state.focusSubject = sel.value;
+      }
+
+      function visibleSubjects() {
+        return state.focusSubject === 'all' ? state.subjects : state.subjects.filter(s => s === state.focusSubject);
+      }
+
+      function filteredStudents() {
+        const q = state.search.trim().toLowerCase();
+        if (!q) return state.students;
+        return state.students.filter(st =>
+          [st.full_name, st.student_id, st.dept].some(v => String(v || '').toLowerCase().includes(q))
+        );
+      }
+
+      function renderSheet() {
+        const scroll = document.getElementById('sheetScroll');
+        const list = filteredStudents();
+        const subjects = visibleSubjects();
+        const mode = state.viewMode;
+
+        if (!state.students.length) {
+          scroll.innerHTML = `<div class="eco-empty"><strong>No students found in ${esc(state.selectedClass)}</strong><p>Add students under Manage Students first, then return here to fill their results.</p></div>`;
+          updateKPIs();
+          return;
+        }
+        if (!list.length) {
+          scroll.innerHTML = '<div class="eco-empty"><strong>No matching students</strong><p>Clear your student search filter to see the full class broadsheet.</p></div>';
+          return;
+        }
+
+        const spanPerSubj = mode === 'split' ? 3 : (mode === 'totals' ? 2 : 1);
+        let topHead = `<tr><th class="col-sn" rowspan="2">#</th><th class="col-student" rowspan="2">Student</th>`;
+        let subHead = `<tr class="subhead-row">`;
+
+        for (const base of subjects) {
+          const meta = SUBJECT_META[base] || { name: base, code: base.toUpperCase() };
+          topHead += `<th class="subj-th" colspan="${spanPerSubj}">${esc(meta.name)}<span>${esc(meta.code)}</span></th>`;
+          if (mode === 'split') {
+            subHead += `<th>MTT</th><th>Exam</th><th>Tot</th>`;
+          } else if (mode === 'mtt') {
+            subHead += `<th>MTT /40</th>`;
+          } else if (mode === 'exam') {
+            subHead += `<th>Exam /60</th>`;
+          } else {
+            subHead += `<th>Score</th><th>Grd</th>`;
+          }
+        }
+
+        topHead += `<th class="subj-th" colspan="3">Summary</th><th class="subj-th" colspan="3">Attendance &amp; Remark</th><th class="subj-th" colspan="3">Portal &amp; Report</th></tr>`;
+        subHead += `<th>Total</th><th>Mean</th><th>Grd</th><th>Opened</th><th>Present</th><th>Teacher Remark</th><th>Paid</th><th>Access</th><th>Report</th></tr>`;
+
+        let bodyHtml = '';
+        list.forEach((st, idx) => {
+          const sum = studentSummary(st);
+          const overallInfo = sum.graded ? gradeInfo(sum.mean) : { g: '—', cls: '' };
+
+          bodyHtml += `<tr data-student-id="${esc(st.id)}">`;
+          bodyHtml += `<td class="col-sn">${idx + 1}</td>`;
+          bodyHtml += `<td class="col-student"><div class="student-cell-name" title="${esc(st.full_name)}">${esc(st.full_name)}</div><div class="student-cell-meta"><span>${esc(st.student_id)}</span>${st.dept ? `<span class="dept-chip">${esc(st.dept)}</span>` : ''}</div></td>`;
+
+          subjects.forEach((base) => {
+            const mVal = st.scores[`${base}_mtt`];
+            const eVal = st.scores[`${base}_exam`];
+            const has = (mVal !== null && mVal !== undefined && mVal !== '') || (eVal !== null && eVal !== undefined && eVal !== '');
+            const subTot = has ? Number(mVal || 0) + Number(eVal || 0) : null;
+            const info = subTot !== null ? gradeInfo(subTot) : null;
+            const mDirty = state.dirtyCells.has(`${st.id}:${base}_mtt`) ? ' is-dirty' : '';
+            const eDirty = state.dirtyCells.has(`${st.id}:${base}_exam`) ? ' is-dirty' : '';
+            const mWarn = mVal !== null && mVal !== undefined && mVal !== '' && Number(mVal) > 40 ? ' is-warn' : '';
+            const eWarn = eVal !== null && eVal !== undefined && eVal !== '' && Number(eVal) > 60 ? ' is-warn' : '';
+
+            if (mode === 'split') {
+              bodyHtml += `<td><input class="cell-input${mDirty}${mWarn}" type="number" min="0" step="0.5" data-sid="${esc(st.id)}" data-field="${esc(base)}_mtt" data-subj="${esc(base)}" value="${mVal ?? ''}" aria-label="${esc(st.full_name)} ${esc(base)} MTT"></td>`;
+              bodyHtml += `<td><input class="cell-input${eDirty}${eWarn}" type="number" min="0" step="0.5" data-sid="${esc(st.id)}" data-field="${esc(base)}_exam" data-subj="${esc(base)}" value="${eVal ?? ''}" aria-label="${esc(st.full_name)} ${esc(base)} Exam"></td>`;
+              bodyHtml += `<td class="cell-tot" data-tot-cell="${esc(st.id)}:${esc(base)}">${subTot === null ? '—' : `<span class="grade-pill ${info.cls}">${esc(subTot)}</span>`}</td>`;
+            } else if (mode === 'mtt') {
+              bodyHtml += `<td><input class="cell-input${mDirty}${mWarn}" type="number" min="0" step="0.5" data-sid="${esc(st.id)}" data-field="${esc(base)}_mtt" data-subj="${esc(base)}" value="${mVal ?? ''}" aria-label="${esc(st.full_name)} ${esc(base)} MTT"></td>`;
+            } else if (mode === 'exam') {
+              bodyHtml += `<td><input class="cell-input${eDirty}${eWarn}" type="number" min="0" step="0.5" data-sid="${esc(st.id)}" data-field="${esc(base)}_exam" data-subj="${esc(base)}" value="${eVal ?? ''}" aria-label="${esc(st.full_name)} ${esc(base)} Exam"></td>`;
+            } else {
+              bodyHtml += `<td class="cell-tot">${subTot === null ? '—' : esc(subTot)}</td>`;
+              bodyHtml += `<td class="cell-tot">${info ? `<span class="grade-pill ${info.cls}">${info.g}</span>` : '—'}</td>`;
+            }
+          });
+
+          const oDirty = state.dirtyCells.has(`${st.id}:opened`) ? ' is-dirty' : '';
+          const pDirty = state.dirtyCells.has(`${st.id}:present`) ? ' is-dirty' : '';
+          const rDirty = state.dirtyCells.has(`${st.id}:teacher_remark`) ? ' is-dirty' : '';
+
+          bodyHtml += `<td class="cell-tot" data-row-total="${esc(st.id)}">${sum.total}</td>`;
+          bodyHtml += `<td class="cell-tot" data-row-mean="${esc(st.id)}">${sum.graded ? sum.mean.toFixed(1) + '%' : '—'}</td>`;
+          bodyHtml += `<td class="cell-tot" data-row-grade="${esc(st.id)}">${sum.graded ? `<span class="grade-pill ${overallInfo.cls}">${overallInfo.g}</span>` : '—'}</td>`;
+          bodyHtml += `<td><input class="cell-input${oDirty}" type="number" min="0" step="1" data-sid="${esc(st.id)}" data-meta="opened" value="${st.opened ?? ''}" aria-label="${esc(st.full_name)} School opened"></td>`;
+          bodyHtml += `<td><input class="cell-input${pDirty}" type="number" min="0" step="1" data-sid="${esc(st.id)}" data-meta="present" value="${st.present ?? ''}" aria-label="${esc(st.full_name)} Times present"></td>`;
+          bodyHtml += `<td><input class="cell-remark${rDirty}" type="text" data-sid="${esc(st.id)}" data-meta="teacher_remark" value="${esc(st.teacher_remark || '')}" placeholder="Teacher remark…" aria-label="${esc(st.full_name)} Teacher remark"></td>`;
+          bodyHtml += `<td style="text-align:center;"><button type="button" class="mini-toggle ${st.is_paid ? 'is-on' : 'is-off'}" data-flag="is_paid" data-sid="${esc(st.id)}">${st.is_paid ? 'TRUE' : 'FALSE'}</button></td>`;
+          bodyHtml += `<td style="text-align:center;"><button type="button" class="mini-toggle ${st.can_check_result ? 'is-on' : 'is-off'}" data-flag="can_check_result" data-sid="${esc(st.id)}">${st.can_check_result ? 'TRUE' : 'FALSE'}</button></td>`;
+          bodyHtml += `<td style="text-align:center;"><button type="button" class="preview-row-btn" data-preview="${esc(st.id)}">Preview</button></td>`;
+          bodyHtml += `</tr>`;
+        });
+
+        scroll.innerHTML = `<table class="sheet-table"><thead>${topHead}${subHead}</thead><tbody>${bodyHtml}</tbody></table>`;
+        updateKPIs();
+      }
+
+      function updateRowComputed(student) {
+        const rowTotalEl = document.querySelector(`[data-row-total="${CSS.escape(String(student.id))}"]`);
+        const rowMeanEl = document.querySelector(`[data-row-mean="${CSS.escape(String(student.id))}"]`);
+        const rowGradeEl = document.querySelector(`[data-row-grade="${CSS.escape(String(student.id))}"]`);
+        const sum = studentSummary(student);
+        const overall = sum.graded ? gradeInfo(sum.mean) : null;
+        if (rowTotalEl) rowTotalEl.textContent = String(sum.total);
+        if (rowMeanEl) rowMeanEl.textContent = sum.graded ? sum.mean.toFixed(1) + '%' : '—';
+        if (rowGradeEl) rowGradeEl.innerHTML = overall ? `<span class="grade-pill ${overall.cls}">${overall.g}</span>` : '—';
+        updateKPIs();
+      }
+
+      function buildPreviewCard(st) {
+        let rows = '';
+        let total = 0;
+        let count = 0;
+        state.subjects.forEach((base) => {
+          const m = st.scores[`${base}_mtt`];
+          const e = st.scores[`${base}_exam`];
+          const has = (m !== null && m !== undefined && m !== '') || (e !== null && e !== undefined && e !== '');
+          if (!has) return;
+          const subTot = Number(m || 0) + Number(e || 0);
+          total += subTot;
+          count++;
+          const info = gradeInfo(subTot);
+          const meta = SUBJECT_META[base] || { name: base };
+          rows += `<tr><td>${esc(meta.name)}</td><td style="text-align:center;">${m ?? '—'}</td><td style="text-align:center;">${e ?? '—'}</td><td style="text-align:center;font-weight:bold;">${subTot}</td><td style="text-align:center;">${subTot}%</td><td style="text-align:center;font-weight:bold;">${info.g}</td></tr>`;
+        });
+        const mean = count ? (total / count).toFixed(1) : '0.0';
+        const opened = Number(st.opened || 0);
+        const present = Number(st.present || 0);
+        const absent = Math.max(0, opened - present);
+
+        return `<div class="report-card" style="min-height:auto;">
+          <div class="unofficial-overlay" style="display:${st.is_paid ? 'none' : 'block'};">UNOFFICIAL COPY</div>
+          <div class="report-header">
+            <img class="school-logo" src="/assets/img/logo.png" alt="Go-Tegs logo" />
+            <div class="header-text">
+              <h1 class="school-name">Go-Tegs International School</h1>
+              <div class="motto">Motto: Training the Leaders of Tomorrow</div>
+              <div class="address">15, Ayesanmi Street, GloryLand Estate, Powerline Bus Stop, Isheri Olofin, Alimosho, Lagos</div>
+            </div>
+          </div>
+          <div class="report-title">${esc(state.year || 'Current School Year')} · ${esc(state.selectedTerm)} Report</div>
+          <div class="info-grid">
+            <div class="info-item"><span class="info-label">Name:</span> ${esc(st.full_name)}</div>
+            <div class="info-item"><span class="info-label">School Opened:</span> ${opened}</div>
+            <div class="info-item"><span class="info-label">Date of Birth:</span> ${esc(st.dob || '---')}</div>
+            <div class="info-item"><span class="info-label">Times Present:</span> ${present}</div>
+            <div class="info-item"><span class="info-label">Class:</span> ${esc(st.class)}${st.dept ? ` (${esc(st.dept)})` : ''}</div>
+            <div class="info-item"><span class="info-label">Times Absent:</span> ${absent}</div>
+          </div>
+          <table class="report-table">
+            <thead><tr><th>Subject</th><th style="text-align:center;">MTT</th><th style="text-align:center;">Examination</th><th style="text-align:center;">TMB</th><th style="text-align:center;">Percentage</th><th style="text-align:center;">Grade</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">No marks entered for this term yet.</td></tr>'}</tbody>
+          </table>
+          <div class="bottom-wrap">
+            <table class="comments-table"><tr><td><strong>Class Teacher's Remark:</strong><br />${esc(st.teacher_remark || '---')}</td></tr></table>
+            <table class="summary-table">
+              <tr><td>Total Mark Obtainable</td><td style="text-align:center;">${count * 100}</td></tr>
+              <tr><td>Total Mark Obtained</td><td style="text-align:center;">${total}</td></tr>
+              <tr><td>Mean Percentage</td><td style="text-align:center;">${mean}%</td></tr>
+              <tr><td>Overall Grade</td><td style="text-align:center;">${gradeInfo(parseFloat(mean)).g}</td></tr>
+            </table>
+          </div>
+        </div>`;
+      }
+
+      async function loadBroadsheet(className, term) {
+        setStatus(`Loading ${className} (${term || 'active term'})…`, '#64748b');
+        document.getElementById('sheetScroll').innerHTML = '<div class="eco-empty">Loading broadsheet…</div>';
+        try {
+          const d = await api({ action: 'broadsheet-load', class_name: className, term });
+          state.selectedClass = d.selected_class;
+          state.selectedTerm = d.selected_term;
+          state.activeTerm = d.active_term;
+          state.year = d.year || '';
+          state.section = d.section;
+          state.subjects = d.subjects || [];
+          state.students = d.students || [];
+          state.dirtyIds.clear();
+          state.dirtyCells.clear();
+
+          const url = new URL(window.location.href);
+          url.searchParams.set('class', state.selectedClass);
+          url.searchParams.set('term', state.selectedTerm);
+          window.history.replaceState({}, '', url);
+
+          updatePickersUI(d.class_counts || {});
+          populateSubjectDropdown();
+          updateDirtyIndicator();
+          renderSheet();
+          setStatus(`Loaded ${state.students.length} students for ${state.selectedClass} · ${state.selectedTerm}.`, '#0f766e');
+        } catch (err) {
+          setStatus(err.message, '#dc2626');
+          document.getElementById('sheetScroll').innerHTML = `<div class="eco-empty"><strong>Could not load broadsheet</strong><p>${esc(err.message)}</p></div>`;
+        }
+      }
+
+      function confirmDiscardIfDirty() {
+        if (state.dirtyIds.size === 0) return true;
+        return window.confirm(`You have unsaved changes for ${state.dirtyIds.size} student(s). Discard them and continue?`);
+      }
+
+      async function saveBroadsheet() {
+        if (!state.dirtyIds.size) return;
+        const btn = document.getElementById('saveAllBtn');
+        btn.disabled = true;
+        setStatus(`Saving ${state.dirtyIds.size} student record(s)…`, '#2563eb');
+        try {
+          const dirtyRows = state.students
+            .filter(st => state.dirtyIds.has(String(st.id)))
+            .map(st => ({
+              id: st.id,
+              student_id: st.student_id,
+              scores: st.scores,
+              opened: st.opened,
+              present: st.present,
+              teacher_remark: st.teacher_remark,
+              is_paid: st.is_paid,
+              can_check_result: st.can_check_result
+            }));
+          const d = await api({
+            action: 'broadsheet-save',
+            class_name: state.selectedClass,
+            term: state.selectedTerm,
+            rows: dirtyRows
+          });
+          state.dirtyIds.clear();
+          state.dirtyCells.clear();
+          updateDirtyIndicator();
+          renderSheet();
+          setStatus(`Saved ${d.saved_count} record(s) for ${state.selectedClass} (${state.selectedTerm})${d.synced_live ? ' & synced to Student Portal' : ''}.`, '#0f766e');
+        } catch (err) {
+          setStatus(err.message, '#dc2626');
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById('classGrid').addEventListener('click', (e) => {
+        const tile = e.target.closest('.class-tile');
+        if (!tile) return;
+        const nextClass = tile.dataset.class;
+        if (nextClass === state.selectedClass) return;
+        if (!confirmDiscardIfDirty()) return;
+        loadBroadsheet(nextClass, state.selectedTerm);
+      });
+
+      document.getElementById('termGrid').addEventListener('click', (e) => {
+        const tile = e.target.closest('.term-tile');
+        if (!tile) return;
+        const nextTerm = tile.dataset.term;
+        if (nextTerm === state.selectedTerm) return;
+        if (!confirmDiscardIfDirty()) return;
+        loadBroadsheet(state.selectedClass, nextTerm);
+      });
+
+      document.getElementById('setTermLiveBtn').addEventListener('click', async () => {
+        if (state.selectedTerm === state.activeTerm) return;
+        if (state.dirtyIds.size && !confirm('Save or discard your pending edits before switching the live term? Press OK to proceed with reload after switching.')) return;
+        const ok = window.confirm(`Switch the live Student Result Portal to "${state.selectedTerm}"? Previous "${state.activeTerm}" marks remain safely stored and can be restored anytime by switching back.`);
+        if (!ok) return;
+        setStatus(`Activating ${state.selectedTerm} across student portal…`, '#2563eb');
+        try {
+          await api({ action: 'broadsheet-set-term', term: state.selectedTerm });
+          await loadBroadsheet(state.selectedClass, state.selectedTerm);
+          setStatus(`${state.selectedTerm} is now live for students and PDF printing.`, '#0f766e');
+        } catch (err) {
+          setStatus(err.message, '#dc2626');
+        }
+      });
+
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('is-active'));
+          tab.classList.add('is-active');
+          state.viewMode = tab.dataset.mode;
+          renderSheet();
+        });
+      });
+
+      document.getElementById('subjectFocus').addEventListener('change', (e) => {
+        state.focusSubject = e.target.value;
+        renderSheet();
+      });
+
+      document.getElementById('studentFilter').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderSheet();
+      });
+
+      document.getElementById('applyOpenedBtn').addEventListener('click', () => {
+        const val = document.getElementById('bulkOpened').value;
+        if (val === '' || isNaN(Number(val))) return;
+        const num = Number(val);
+        filteredStudents().forEach(st => {
+          st.opened = num;
+          markDirty(st.id, `${st.id}:opened`);
+        });
+        renderSheet();
+        setStatus(`Applied ${num} school opened days to visible students. Click Save Broadsheet to store.`, '#b45309');
+      });
+
+      document.getElementById('reloadBtn').addEventListener('click', () => {
+        if (!confirmDiscardIfDirty()) return;
+        loadBroadsheet(state.selectedClass, state.selectedTerm);
+      });
+
+      document.getElementById('saveAllBtn').addEventListener('click', saveBroadsheet);
+
+      const sheetScroll = document.getElementById('sheetScroll');
+      sheetScroll.addEventListener('input', (e) => {
+        const input = e.target;
+        const sid = input.dataset?.sid;
+        if (!sid) return;
+        const student = state.students.find(s => String(s.id) === String(sid));
+        if (!student) return;
+
+        if (input.dataset.field) {
+          const field = input.dataset.field;
+          const subj = input.dataset.subj;
+          const raw = input.value;
+          if (raw === '') delete student.scores[field];
+          else student.scores[field] = Number(raw);
+
+          input.classList.add('is-dirty');
+          const isMtt = field.endsWith('_mtt');
+          const isWarn = raw !== '' && ((isMtt && Number(raw) > 40) || (!isMtt && Number(raw) > 60));
+          input.classList.toggle('is-warn', isWarn);
+
+          markDirty(sid, `${sid}:${field}`);
+
+          const m = student.scores[`${subj}_mtt`];
+          const ex = student.scores[`${subj}_exam`];
+          const has = (m !== null && m !== undefined && m !== '') || (ex !== null && ex !== undefined && ex !== '');
+          const totCell = sheetScroll.querySelector(`[data-tot-cell="${CSS.escape(`${sid}:${subj}`)}"]`);
+          if (totCell) {
+            if (!has) totCell.textContent = '—';
+            else {
+              const t = Number(m || 0) + Number(ex || 0);
+              const info = gradeInfo(t);
+              totCell.innerHTML = `<span class="grade-pill ${info.cls}">${t}</span>`;
+            }
+          }
+          updateRowComputed(student);
+        } else if (input.dataset.meta) {
+          const meta = input.dataset.meta;
+          if (meta === 'teacher_remark') student.teacher_remark = input.value;
+          else student[meta] = input.value === '' ? null : Number(input.value);
+          input.classList.add('is-dirty');
+          markDirty(sid, `${sid}:${meta}`);
+        }
+      });
+
+      sheetScroll.addEventListener('click', (e) => {
+        const toggle = e.target.closest('.mini-toggle');
+        if (toggle) {
+          const sid = toggle.dataset.sid;
+          const flag = toggle.dataset.flag;
+          const student = state.students.find(s => String(s.id) === String(sid));
+          if (!student) return;
+          student[flag] = !student[flag];
+          toggle.textContent = student[flag] ? 'TRUE' : 'FALSE';
+          toggle.classList.toggle('is-on', student[flag]);
+          toggle.classList.toggle('is-off', !student[flag]);
+          markDirty(sid, `${sid}:${flag}`);
+          updateKPIs();
+          return;
+        }
+
+        const prevBtn = e.target.closest('[data-preview]');
+        if (prevBtn) {
+          const student = state.students.find(s => String(s.id) === String(prevBtn.dataset.preview));
+          if (!student) return;
+          document.getElementById('previewTitle').textContent = `${student.full_name} — ${state.selectedTerm} Preview`;
+          document.getElementById('previewCardMount').innerHTML = buildPreviewCard(student);
+          const backdrop = document.getElementById('previewBackdrop');
+          backdrop.classList.add('open');
+          backdrop.setAttribute('aria-hidden', 'false');
+        }
+      });
+
+      sheetScroll.addEventListener('keydown', (e) => {
+        if (!['ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)) return;
+        const input = e.target;
+        if (!input.matches('input.cell-input, input.cell-remark')) return;
+        const td = input.closest('td');
+        const tr = input.closest('tr');
+        if (!td || !tr) return;
+        const colIndex = Array.from(tr.children).indexOf(td);
+        const nextRow = e.key === 'ArrowUp' ? tr.previousElementSibling : tr.nextElementSibling;
+        if (nextRow && nextRow.children[colIndex]) {
+          const targetInput = nextRow.children[colIndex].querySelector('input');
+          if (targetInput) {
+            e.preventDefault();
+            targetInput.focus();
+            targetInput.select?.();
+          }
+        }
+      });
+
+      const closePreview = () => {
+        const backdrop = document.getElementById('previewBackdrop');
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      };
+      document.getElementById('closePreviewBtn').addEventListener('click', closePreview);
+      document.getElementById('previewBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'previewBackdrop') closePreview();
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (state.dirtyIds.size > 0) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      const boot = () => loadBroadsheet(state.selectedClass, state.selectedTerm);
+      document.addEventListener('gotegs:admin-authenticated', boot, { once: true });
+      if (token()) boot();
+    })();
+  </script>
 </body>
 </html>

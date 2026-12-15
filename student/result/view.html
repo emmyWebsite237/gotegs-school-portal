@@ -139,7 +139,7 @@ body.student-shell-page{display:block;padding:0;align-items:stretch;}
       const data = JSON.parse(raw);
 
       document.getElementById('unofficialOverlay').style.display = data.is_paid ? 'none' : 'block';
-      document.getElementById('dispSession').textContent = `${data.year || 'Current School Year'} Report`;
+      document.getElementById('dispSession').textContent = `${data.year || 'Current School Year'}${data.term ? ' · ' + data.term : ''} Report`;
       document.getElementById('dispName').textContent = data.full_name;
       document.getElementById('dispDob').textContent = data.dob || '---';
       document.getElementById('dispClass').textContent = (data.class || '—') + (data.dept ? ` (${data.dept})` : '');

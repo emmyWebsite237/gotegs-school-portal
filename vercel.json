@@ -13,12 +13,12 @@
     },
     {
       "source": "/admin-result",
-      "destination": "/admin/admin-records/index.html",
+      "destination": "/admin/admin-result/index.html",
       "permanent": false
     },
     {
       "source": "/admin-result/:path*",
-      "destination": "/admin/admin-records/:path*",
+      "destination": "/admin/admin-result/:path*",
       "permanent": false
     },
     {
