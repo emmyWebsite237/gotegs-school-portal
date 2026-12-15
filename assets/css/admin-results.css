@@ -672,6 +672,46 @@ thead .col-student {
   color: #64748b;
 }
 
+.eco-loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  color: #1e3a8a;
+}
+
+.eco-loading-box strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+}
+
+.eco-loading-box span {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.eco-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3.5px solid #dbeafe;
+  border-top-color: #2563eb;
+  animation: ecoSpin 0.75s linear infinite;
+}
+
+.class-tile.is-loading,
+.term-tile.is-loading {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+@keyframes ecoSpin {
+  to { transform: rotate(360deg); }
+}
+
 @media (max-width: 1120px) {
   .eco-pickers { grid-template-columns: 1fr; }
   .eco-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }

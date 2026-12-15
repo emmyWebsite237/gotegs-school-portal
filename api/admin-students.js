@@ -66,7 +66,7 @@ function normalizeStudent(input, table) {
     class: cleanText(student.class, 40),
     pin: cleanText(student.pin, 80),
     dob: nullableDate(student.dob),
-    is_paid: Boolean(student.is_paid)
+    is_paid: 'is_paid' in student ? Boolean(student.is_paid) : true
   };
   if (table === 'sss_students') update.dept = cleanText(student.dept, 80) || null;
   return update;
@@ -138,7 +138,7 @@ function liveColumnsUpdate(scores, opened, present, teacherRemark, section) {
 async function getPortalSettings(supabase) {
   const { data, error } = await supabase
     .from('admin_portal')
-    .select('id,year,active_term')
+    .select('id,year,active_term,result_template,result_season')
     .order('id', { ascending: true })
     .limit(1)
     .maybeSingle();
@@ -146,7 +146,9 @@ async function getPortalSettings(supabase) {
   return {
     id: data?.id ?? null,
     year: cleanText(data?.year || '', 40),
-    active_term: normalizeTerm(data?.active_term, 'First Term')
+    active_term: normalizeTerm(data?.active_term, 'First Term'),
+    result_template: cleanText(data?.result_template || 'heritage', 30) || 'heritage',
+    result_season: cleanText(data?.result_season || 'christmas', 30) || 'christmas'
   };
 }
 
@@ -258,6 +260,8 @@ export default async function handler(req, res) {
       return res.status(200).json({
         year: settings.year,
         active_term: settings.active_term,
+        result_template: settings.result_template,
+        result_season: settings.result_season,
         selected_class: className,
         selected_term: selectedTerm,
         section: table,
@@ -381,7 +385,7 @@ export default async function handler(req, res) {
       const [jss, sss, settings] = await Promise.all([
         supabase.from('jss_students').select('*').order('class', { ascending: true }).order('full_name', { ascending: true }),
         supabase.from('sss_students').select('*').order('class', { ascending: true }).order('full_name', { ascending: true }),
-        supabase.from('admin_portal').select('year').order('id', { ascending: true }).limit(1).maybeSingle()
+        supabase.from('admin_portal').select('year,active_term,result_template,result_season').order('id', { ascending: true }).limit(1).maybeSingle()
       ]);
       if (jss.error) throw jss.error;
       if (sss.error) throw sss.error;
@@ -392,6 +396,9 @@ export default async function handler(req, res) {
       ].sort((a, b) => `${a.class || ''}|${a.full_name || ''}`.localeCompare(`${b.class || ''}|${b.full_name || ''}`));
       return res.status(200).json({
         year: settings.data?.year || '',
+        term: settings.data?.active_term || 'First Term',
+        result_template: settings.data?.result_template || 'heritage',
+        result_season: settings.data?.result_season || 'christmas',
         generated_at: new Date().toISOString(),
         count: students.length,
         students

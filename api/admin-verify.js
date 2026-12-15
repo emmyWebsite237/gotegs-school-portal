@@ -276,12 +276,17 @@ export default async function handler(req, res) {
       if (req.method === 'GET') {
         const { data, error } = await supabase
           .from('admin_portal')
-          .select('year')
+          .select('year,active_term,result_template,result_season')
           .order('id', { ascending: true })
           .limit(1)
           .maybeSingle();
-        if (error) return res.status(500).json({ error: 'Could not load result session year.' });
-        return res.status(200).json({ year: data?.year || '' });
+        if (error) return res.status(500).json({ error: 'Could not load result settings.' });
+        return res.status(200).json({
+          year: data?.year || '',
+          active_term: data?.active_term || 'First Term',
+          result_template: data?.result_template || 'heritage',
+          result_season: data?.result_season || 'christmas'
+        });
       }
 
       if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
@@ -292,19 +297,29 @@ export default async function handler(req, res) {
       const input = jsonBody(req);
       const year = String(input.year || '').trim();
       const newPassword = String(input.new_password || '');
-      if (!year) return res.status(400).json({ error: 'Enter the current school year/session.' });
+      const validTemplates = ['heritage', 'modern', 'prestige'];
+      const validSeasons = ['christmas', 'classic'];
+      const requestedTemplate = validTemplates.includes(input.result_template) ? input.result_template : '';
+      const requestedSeason = validSeasons.includes(input.result_season) ? input.result_season : '';
+
+      if (!year && !requestedTemplate && !requestedSeason) {
+        return res.status(400).json({ error: 'Enter the current school year/session.' });
+      }
       if (year.length > 32) return res.status(400).json({ error: 'Year/session is too long.' });
       if (newPassword && newPassword.length < 6) return res.status(400).json({ error: 'New admin password must be at least 6 characters.' });
 
       const { data: row, error: readError } = await supabase
         .from('admin_portal')
-        .select('id')
+        .select('id,year,result_template,result_season')
         .order('id', { ascending: true })
         .limit(1)
         .maybeSingle();
       if (readError || !row) return res.status(404).json({ error: 'No admin_portal row exists. Run the supplied Supabase migration first.' });
 
-      const update = { year };
+      const update = {};
+      if (year) update.year = year;
+      if (requestedTemplate) update.result_template = requestedTemplate;
+      if (requestedSeason) update.result_season = requestedSeason;
       if (newPassword) {
         update.admin_password = newPassword;
         update.admin_password_hash = null;
@@ -312,7 +327,12 @@ export default async function handler(req, res) {
 
       const { error } = await supabase.from('admin_portal').update(update).eq('id', row.id);
       if (error) return res.status(500).json({ error: 'Could not save admin settings: ' + error.message });
-      return res.status(200).json({ success: true, year });
+      return res.status(200).json({
+        success: true,
+        year: update.year || row.year || '',
+        result_template: update.result_template || row.result_template || 'heritage',
+        result_season: update.result_season || row.result_season || 'christmas'
+      });
     }
 
     const body = jsonBody(req);

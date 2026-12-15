@@ -40,19 +40,17 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: `Result checking is currently disabled for this student. Attempt ${currentCount + 1}/3 has been recorded.` });
     }
 
-    if (student.is_paid !== true) {
-      return res.status(403).json({ error: 'Result not available yet. Please contact the school administration.' });
-    }
-
     const nextCount = currentCount + 1;
     const { error: countError } = await supabase.from(tableName).update({ check_count: nextCount }).eq('id', student.id);
     if (countError) console.error('Could not increment result check:', countError);
 
     const { data: settings, error: settingsError } = await supabase
-      .from('admin_portal').select('year,active_term').order('id', { ascending: true }).limit(1).maybeSingle();
+      .from('admin_portal').select('year,active_term,result_template,result_season').order('id', { ascending: true }).limit(1).maybeSingle();
     if (settingsError) throw settingsError;
     const currentYear = settings?.year || '';
     const currentTerm = settings?.active_term || 'First Term';
+    const resultTemplate = settings?.result_template || 'heritage';
+    const resultSeason = settings?.result_season || 'christmas';
 
     const SECTION_SUBJECTS = {
       jss_students: [
@@ -98,7 +96,8 @@ export default async function handler(req, res) {
       section: tableName,
       year: currentYear,
       term: currentTerm,
-      is_paid: student.is_paid,
+      result_template: resultTemplate,
+      result_season: resultSeason,
       opened: student.opened ?? 0,
       present: student.present ?? 0,
       teacher_remark: student.teacher_remark || 'No comment provided.',

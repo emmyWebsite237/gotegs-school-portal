@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Results Broadsheet | Admin | Go-Tegs International School</title>
+  <title>Class Ledger &amp; Results | Admin | Go-Tegs International School</title>
   <link rel="icon" type="image/png" href="/assets/img/logo.png" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <link rel="stylesheet" href="/assets/css/admin.css" />
@@ -14,12 +14,11 @@
   <main class="results-eco">
     <div class="eco-topbar">
       <div>
-        <span class="eco-eyebrow">Admin / Results Ecosystem</span>
-        <h1>Class Results Broadsheet</h1>
-        <p>Pick a class and term, then enter or review scores across the entire class in a spreadsheet-style broadsheet. Changes sync automatically when saved to the live term.</p>
+        <span class="eco-eyebrow">Admin / Class Ledger &amp; Results</span>
+        <h1>Class Ledger &amp; Results</h1>
+        <p>Pick a class and term, then enter or review scores across the class in one graphical ledger. Changes sync automatically when saved to the live term.</p>
       </div>
       <div class="eco-nav-actions">
-        <a class="eco-btn" id="ledgerShortcut" href="/admin/admin-records/jss/index.html">Class Ledgers</a>
         <a class="eco-btn" href="/admin/admin-results-pdf/index.html">Print Result PDFs</a>
         <a class="eco-btn" href="/admin/admin-records/index.html">Manage Students</a>
         <a class="eco-btn" href="/admin/index.html">Back to Admin</a>
@@ -70,7 +69,7 @@
       <div class="kpi-card"><small>Entered Scores</small><strong id="kpiEntered">0</strong></div>
       <div class="kpi-card"><small>Class Mean</small><strong id="kpiMean">0.0%</strong></div>
       <div class="kpi-card"><small>Top Student</small><strong id="kpiTop">—</strong></div>
-      <div class="kpi-card"><small>Paid / Access</small><strong id="kpiFlags">0 / 0</strong></div>
+      <div class="kpi-card"><small>Result Access</small><strong id="kpiFlags">0 / 0</strong></div>
     </section>
 
     <div class="broadsheet-toolbar">
@@ -122,6 +121,7 @@
   </div>
 
   <script src="/assets/js/main.js"></script>
+  <script src="/assets/js/report-templates.js"></script>
   <script>
     (() => {
       const SUBJECT_META = {
@@ -181,12 +181,15 @@
         selectedTerm: validTerms.includes(params.get('term')) ? params.get('term') : '',
         activeTerm: 'First Term',
         year: '',
+        resultTemplate: 'heritage',
+        resultSeason: 'christmas',
         section: 'jss_students',
         subjects: [],
         students: [],
         viewMode: 'split',
         focusSubject: 'all',
         search: '',
+        isLoading: false,
         dirtyIds: new Set(),
         dirtyCells: new Set()
       };
@@ -249,11 +252,9 @@
         let meanCount = 0;
         let topName = '—';
         let topMean = -1;
-        let paidCnt = 0;
         let accessCnt = 0;
 
         for (const st of students) {
-          if (st.is_paid) paidCnt++;
           if (st.can_check_result) accessCnt++;
           const sum = studentSummary(st);
           entered += sum.graded;
@@ -271,7 +272,7 @@
         document.getElementById('kpiEntered').textContent = `${entered} / ${students.length * state.subjects.length}`;
         document.getElementById('kpiMean').textContent = classMean;
         document.getElementById('kpiTop').textContent = topName;
-        document.getElementById('kpiFlags').textContent = `${paidCnt} / ${accessCnt}`;
+        document.getElementById('kpiFlags').textContent = `${accessCnt} / ${students.length}`;
       }
 
       function updatePickersUI(classCounts = {}) {
@@ -287,10 +288,6 @@
 
         document.getElementById('sectionBadge').textContent = state.section === 'sss_students' ? 'Senior Secondary' : 'Junior Secondary';
         document.getElementById('sessionYearLabel').textContent = `Session: ${state.year || 'Not set'}`;
-
-        const clsSlug = state.selectedClass.toLowerCase().replace(/\s+/g, '');
-        const armSlug = state.section === 'sss_students' ? 'sss' : 'jss';
-        document.getElementById('ledgerShortcut').href = `/admin/admin-records/${armSlug}/${clsSlug}/index.html`;
 
         document.querySelectorAll('.term-tile').forEach(btn => {
           const term = btn.dataset.term;
@@ -367,8 +364,8 @@
           }
         }
 
-        topHead += `<th class="subj-th" colspan="3">Summary</th><th class="subj-th" colspan="3">Attendance &amp; Remark</th><th class="subj-th" colspan="3">Portal &amp; Report</th></tr>`;
-        subHead += `<th>Total</th><th>Mean</th><th>Grd</th><th>Opened</th><th>Present</th><th>Teacher Remark</th><th>Paid</th><th>Access</th><th>Report</th></tr>`;
+        topHead += `<th class="subj-th" colspan="3">Summary</th><th class="subj-th" colspan="3">Attendance &amp; Remark</th><th class="subj-th" colspan="2">Portal &amp; Report</th></tr>`;
+        subHead += `<th>Total</th><th>Mean</th><th>Grd</th><th>Opened</th><th>Present</th><th>Teacher Remark</th><th>Access</th><th>Report</th></tr>`;
 
         let bodyHtml = '';
         list.forEach((st, idx) => {
@@ -414,7 +411,6 @@
           bodyHtml += `<td><input class="cell-input${oDirty}" type="number" min="0" step="1" data-sid="${esc(st.id)}" data-meta="opened" value="${st.opened ?? ''}" aria-label="${esc(st.full_name)} School opened"></td>`;
           bodyHtml += `<td><input class="cell-input${pDirty}" type="number" min="0" step="1" data-sid="${esc(st.id)}" data-meta="present" value="${st.present ?? ''}" aria-label="${esc(st.full_name)} Times present"></td>`;
           bodyHtml += `<td><input class="cell-remark${rDirty}" type="text" data-sid="${esc(st.id)}" data-meta="teacher_remark" value="${esc(st.teacher_remark || '')}" placeholder="Teacher remark…" aria-label="${esc(st.full_name)} Teacher remark"></td>`;
-          bodyHtml += `<td style="text-align:center;"><button type="button" class="mini-toggle ${st.is_paid ? 'is-on' : 'is-off'}" data-flag="is_paid" data-sid="${esc(st.id)}">${st.is_paid ? 'TRUE' : 'FALSE'}</button></td>`;
           bodyHtml += `<td style="text-align:center;"><button type="button" class="mini-toggle ${st.can_check_result ? 'is-on' : 'is-off'}" data-flag="can_check_result" data-sid="${esc(st.id)}">${st.can_check_result ? 'TRUE' : 'FALSE'}</button></td>`;
           bodyHtml += `<td style="text-align:center;"><button type="button" class="preview-row-btn" data-preview="${esc(st.id)}">Preview</button></td>`;
           bodyHtml += `</tr>`;
@@ -437,70 +433,51 @@
       }
 
       function buildPreviewCard(st) {
-        let rows = '';
-        let total = 0;
-        let count = 0;
+        const scores = [];
         state.subjects.forEach((base) => {
           const m = st.scores[`${base}_mtt`];
           const e = st.scores[`${base}_exam`];
           const has = (m !== null && m !== undefined && m !== '') || (e !== null && e !== undefined && e !== '');
           if (!has) return;
-          const subTot = Number(m || 0) + Number(e || 0);
-          total += subTot;
-          count++;
-          const info = gradeInfo(subTot);
-          const meta = SUBJECT_META[base] || { name: base };
-          rows += `<tr><td>${esc(meta.name)}</td><td style="text-align:center;">${m ?? '—'}</td><td style="text-align:center;">${e ?? '—'}</td><td style="text-align:center;font-weight:bold;">${subTot}</td><td style="text-align:center;">${subTot}%</td><td style="text-align:center;font-weight:bold;">${info.g}</td></tr>`;
+          const mVal = m !== null && m !== undefined && m !== '' ? Number(m) : null;
+          const eVal = e !== null && e !== undefined && e !== '' ? Number(e) : null;
+          scores.push({ subject: base, mtt: mVal, exam: eVal, total: (mVal ?? 0) + (eVal ?? 0) });
         });
-        const mean = count ? (total / count).toFixed(1) : '0.0';
-        const opened = Number(st.opened || 0);
-        const present = Number(st.present || 0);
-        const absent = Math.max(0, opened - present);
 
-        return `<div class="report-card" style="min-height:auto;">
-          <div class="unofficial-overlay" style="display:${st.is_paid ? 'none' : 'block'};">UNOFFICIAL COPY</div>
-          <div class="report-header">
-            <img class="school-logo" src="/assets/img/logo.png" alt="Go-Tegs logo" />
-            <div class="header-text">
-              <h1 class="school-name">Go-Tegs International School</h1>
-              <div class="motto">Motto: Training the Leaders of Tomorrow</div>
-              <div class="address">15, Ayesanmi Street, GloryLand Estate, Powerline Bus Stop, Isheri Olofin, Alimosho, Lagos</div>
-            </div>
-          </div>
-          <div class="report-title">${esc(state.year || 'Current School Year')} · ${esc(state.selectedTerm)} Report</div>
-          <div class="info-grid">
-            <div class="info-item"><span class="info-label">Name:</span> ${esc(st.full_name)}</div>
-            <div class="info-item"><span class="info-label">School Opened:</span> ${opened}</div>
-            <div class="info-item"><span class="info-label">Date of Birth:</span> ${esc(st.dob || '---')}</div>
-            <div class="info-item"><span class="info-label">Times Present:</span> ${present}</div>
-            <div class="info-item"><span class="info-label">Class:</span> ${esc(st.class)}${st.dept ? ` (${esc(st.dept)})` : ''}</div>
-            <div class="info-item"><span class="info-label">Times Absent:</span> ${absent}</div>
-          </div>
-          <table class="report-table">
-            <thead><tr><th>Subject</th><th style="text-align:center;">MTT</th><th style="text-align:center;">Examination</th><th style="text-align:center;">TMB</th><th style="text-align:center;">Percentage</th><th style="text-align:center;">Grade</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">No marks entered for this term yet.</td></tr>'}</tbody>
-          </table>
-          <div class="bottom-wrap">
-            <table class="comments-table"><tr><td><strong>Class Teacher's Remark:</strong><br />${esc(st.teacher_remark || '---')}</td></tr></table>
-            <table class="summary-table">
-              <tr><td>Total Mark Obtainable</td><td style="text-align:center;">${count * 100}</td></tr>
-              <tr><td>Total Mark Obtained</td><td style="text-align:center;">${total}</td></tr>
-              <tr><td>Mean Percentage</td><td style="text-align:center;">${mean}%</td></tr>
-              <tr><td>Overall Grade</td><td style="text-align:center;">${gradeInfo(parseFloat(mean)).g}</td></tr>
-            </table>
-          </div>
-        </div>`;
+        return window.GoTegsReport.renderReportCard({
+          ...st,
+          scores
+        }, {
+          template: state.resultTemplate || 'heritage',
+          season: state.resultSeason || 'christmas',
+          year: state.year || 'Current School Year',
+          term: state.selectedTerm || state.activeTerm || 'First Term',
+          cardId: 'broadsheetPreviewCard'
+        });
       }
 
       async function loadBroadsheet(className, term) {
-        setStatus(`Loading ${className} (${term || 'active term'})…`, '#64748b');
-        document.getElementById('sheetScroll').innerHTML = '<div class="eco-empty">Loading broadsheet…</div>';
+        state.isLoading = true;
+        document.querySelectorAll('.class-tile, .term-tile').forEach(btn => {
+          const matchClass = btn.dataset.class === className;
+          const matchTerm = term && btn.dataset.term === term;
+          btn.classList.toggle('is-loading', Boolean(matchClass || matchTerm));
+        });
+        setStatus(`Loading ${className} (${term || 'active term'})…`, '#2563eb');
+        document.getElementById('sheetScroll').innerHTML = `
+          <div class="eco-loading-box" role="status" aria-live="polite">
+            <div class="eco-spinner" aria-hidden="true"></div>
+            <strong>Loading ${esc(className)}${term ? ' · ' + esc(term) : ''}…</strong>
+            <span>Fetching student records, subject marks, and remarks from Supabase.</span>
+          </div>`;
         try {
           const d = await api({ action: 'broadsheet-load', class_name: className, term });
           state.selectedClass = d.selected_class;
           state.selectedTerm = d.selected_term;
           state.activeTerm = d.active_term;
           state.year = d.year || '';
+          state.resultTemplate = d.result_template || 'heritage';
+          state.resultSeason = d.result_season || 'christmas';
           state.section = d.section;
           state.subjects = d.subjects || [];
           state.students = d.students || [];
@@ -520,6 +497,9 @@
         } catch (err) {
           setStatus(err.message, '#dc2626');
           document.getElementById('sheetScroll').innerHTML = `<div class="eco-empty"><strong>Could not load broadsheet</strong><p>${esc(err.message)}</p></div>`;
+        } finally {
+          state.isLoading = false;
+          document.querySelectorAll('.class-tile, .term-tile').forEach(btn => btn.classList.remove('is-loading'));
         }
       }
 
@@ -543,7 +523,6 @@
               opened: st.opened,
               present: st.present,
               teacher_remark: st.teacher_remark,
-              is_paid: st.is_paid,
               can_check_result: st.can_check_result
             }));
           const d = await api({
@@ -564,6 +543,7 @@
       }
 
       document.getElementById('classGrid').addEventListener('click', (e) => {
+        if (state.isLoading) return;
         const tile = e.target.closest('.class-tile');
         if (!tile) return;
         const nextClass = tile.dataset.class;
@@ -573,6 +553,7 @@
       });
 
       document.getElementById('termGrid').addEventListener('click', (e) => {
+        if (state.isLoading) return;
         const tile = e.target.closest('.term-tile');
         if (!tile) return;
         const nextTerm = tile.dataset.term;
