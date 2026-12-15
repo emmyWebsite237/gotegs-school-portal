@@ -22,13 +22,14 @@ function guardRecordsAuth() {
 const SUBJECT_MAP = {
   jss_students: {
     english: "ENG", maths: "MTH", basic_science: "BSC", basic_tech: "BTH", bus_stud: "BST",
-    agric: "AGS", social_stud: "SOS", home_econs: "HEC", sec_edu: "SEC", french: "FRE",
-    music: "MUS", dic: "DIC", history: "HIS", cmp: "CMP", phe: "PHE", cca: "CCA", lit: "LIT",
+    agric: "AGS", social_stud: "SOS", home_econs: "HEC", sec_edu: "SEC", civic: "CIV", crs: "CRS",
+    french: "FRE", yoruba: "YOR", music: "MUS", dic: "DIC", history: "HIS", cmp: "CMP", phe: "PHE",
+    cca: "CCA", lit: "LIT",
   },
   sss_students: {
     maths: "MTH", english: "ENG", civic: "CIV", physics: "PHY", chem: "CHM", bio: "BIO",
     fmath: "FMT", dp: "D.P", econs: "ECO", agric: "AGS", crs: "CRS", catering_c_p: "CAT", digital_tech: "D.TEC",
-    dic: "DIC", lit_in_eng: "LIT",
+    yoruba: "YOR", dic: "DIC", lit_in_eng: "LIT",
   },
 };
 

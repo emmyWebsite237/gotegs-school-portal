@@ -51,14 +51,14 @@
     const subjectNames = {
       maths:'Mathematics', english:'English Language', basic_science:'Basic Science', basic_tech:'Basic Technology',
       bus_stud:'Business Studies', agric:'Agricultural Science', social_stud:'Social Studies', home_econs:'Home Economics',
-      sec_edu:'Security Education', french:'French', music:'Music', dic:'Diction', history:'History', cmp:'Computer Studies',
+      sec_edu:'Security Education', french:'French', yoruba:'Yoruba', music:'Music', dic:'Diction', history:'History', cmp:'Computer Studies',
       phe:'P.H.E', cca:'C.C.A', lit:'Literature', civic:'Civic Education', physics:'Physics', chem:'Chemistry', bio:'Biology',
       fmath:'Further Mathematics', dp:'Data Processing', econs:'Economics', crs:'C.R.S', catering_c_p:'Catering and Craft Practice',
       digital_tech:'Digital Technology', lit_in_eng:'Literature in English'
     };
     const sectionSubjects = {
-      jss_students:['english','maths','basic_science','basic_tech','bus_stud','agric','social_stud','home_econs','sec_edu','french','music','dic','history','cmp','phe','cca','lit'],
-      sss_students:['maths','english','civic','physics','chem','bio','fmath','dp','econs','agric','crs','catering_c_p','digital_tech','dic','lit_in_eng']
+      jss_students:['english','maths','basic_science','basic_tech','bus_stud','agric','social_stud','home_econs','sec_edu','civic','crs','french','yoruba','music','dic','history','cmp','phe','cca','lit'],
+      sss_students:['maths','english','civic','physics','chem','bio','fmath','dp','econs','agric','crs','catering_c_p','digital_tech','yoruba','dic','lit_in_eng']
     };
     const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const display = (v) => v === null || v === undefined || v === '' ? '—' : esc(v);
