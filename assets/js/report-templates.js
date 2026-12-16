@@ -116,22 +116,22 @@
     const gold = '#d97706';
 
     const waveFrame = `
-      <svg class="report-frame-svg" viewBox="0 0 850 1120" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="report-frame-svg" viewBox="0 0 850 1160" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <pattern id="scallopH_${templateId}" width="34" height="14" patternUnits="userSpaceOnUse">
-            <path d="M0 10 Q8.5 1 17 10 T34 10" fill="none" stroke="${primary}" stroke-width="2.2" />
-            <circle cx="17" cy="11" r="1.7" fill="${gold}" />
+          <pattern id="scallopH_${templateId}" width="34" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 9 Q8.5 1 17 9 T34 9" fill="none" stroke="${primary}" stroke-width="2" />
+            <circle cx="17" cy="10" r="1.5" fill="${gold}" />
           </pattern>
-          <pattern id="scallopV_${templateId}" width="14" height="34" patternUnits="userSpaceOnUse">
-            <path d="M10 0 Q1 8.5 10 17 T10 34" fill="none" stroke="${primary}" stroke-width="2.2" />
-            <circle cx="11" cy="17" r="1.7" fill="${gold}" />
+          <pattern id="scallopV_${templateId}" width="12" height="34" patternUnits="userSpaceOnUse">
+            <path d="M9 0 Q1 8.5 9 17 T9 34" fill="none" stroke="${primary}" stroke-width="2" />
+            <circle cx="10" cy="17" r="1.5" fill="${gold}" />
           </pattern>
         </defs>
-        <rect x="6" y="6" width="838" height="14" fill="url(#scallopH_${templateId})" />
-        <rect x="6" y="1100" width="838" height="14" fill="url(#scallopH_${templateId})" transform="rotate(180 425 1107)" />
-        <rect x="6" y="6" width="14" height="1108" fill="url(#scallopV_${templateId})" />
-        <rect x="830" y="6" width="14" height="1108" fill="url(#scallopV_${templateId})" transform="rotate(180 837 560)" />
-        <path d="M24 38 Q425 16 826 38 L826 1082 Q425 1104 24 1082 Z" fill="none" stroke="${secondary}" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.65" />
+        <rect x="6" y="6" width="838" height="12" fill="url(#scallopH_${templateId})" />
+        <rect x="6" y="1142" width="838" height="12" fill="url(#scallopH_${templateId})" transform="rotate(180 425 1148)" />
+        <rect x="6" y="6" width="12" height="1148" fill="url(#scallopV_${templateId})" />
+        <rect x="832" y="6" width="12" height="1148" fill="url(#scallopV_${templateId})" transform="rotate(180 838 580)" />
+        <path d="M24 26 Q425 16 826 26 L826 1134 Q425 1144 24 1134 Z" fill="none" stroke="${secondary}" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.65" />
       </svg>`;
 
     const cornerOrnament = (posCls) => {
@@ -304,9 +304,9 @@
           ${seasonId === 'christmas' ? '<div class="season-footer-note">Season\'s Greetings &amp; Best Wishes for the Holidays from Go-Tegs International School</div>' : ''}
         </div>
         <div class="sig-space">
-          <img class="sig-img" src="/assets/img/signature.png" alt="Principal Signature" onerror="this.style.display='none'" />
+          <img class="sig-img" src="/assets/img/signature.png" alt="Authorized Signature" onerror="this.style.display='none'" />
           <div class="sig-line"></div>
-          <strong style="text-transform:uppercase; font-size:12px;">School Principal</strong>
+          <strong class="sig-label-main">Signed / Date</strong>
         </div>
       </div>
     </div>`;

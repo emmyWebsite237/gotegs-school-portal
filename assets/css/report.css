@@ -1,6 +1,6 @@
 /* ==========================================================================
    Go-Tegs — Printable Report Styling & Result Templates
-   Fixed 850px capture width ensures crisp single-A4-page PDF pagination.
+   Fixed 850x1160 base layout fits 1 portrait A4 page cleanly without shifting.
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
@@ -31,14 +31,16 @@ body {
   min-height: 100vh;
 }
 
-.report-wrap { width: 100%; max-width: 850px; }
+.report-wrap { width: 100%; max-width: 850px; margin: 0 auto; }
 
 .report-card {
-  padding: 32px 34px 28px;
+  width: 100%;
+  max-width: 850px;
+  padding: 38px 42px 48px;
   background: #ffffff;
   border: none;
   position: relative;
-  min-height: 1120px;
+  min-height: 1160px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -52,18 +54,18 @@ body {
   top: 52%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 56%;
-  height: 56%;
+  width: 54%;
+  height: 54%;
   background-image: url('/assets/img/logo.png');
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  opacity: 0.055;
+  opacity: 0.045;
   z-index: 0;
   pointer-events: none;
 }
 
-/* Ornate Non-Straight SVG Page Border Layer */
+/* Ornate Non-Straight SVG Page Border Layer (strictly inside outer 26px margin) */
 .report-frame-svg {
   position: absolute;
   inset: 0;
@@ -75,8 +77,8 @@ body {
 
 .report-corner {
   position: absolute;
-  width: 68px;
-  height: 68px;
+  width: 62px;
+  height: 62px;
   pointer-events: none;
   z-index: 3;
 }
@@ -115,13 +117,14 @@ body {
   --report-tint: #fffbeb;
 }
 
-/* Header & Bold School Name (exact 40px size preserved, visibly bolder stroke) */
+/* Header & Bold School Name (40px size preserved, clear vertical room so descenders never touch motto) */
 .report-header {
   display: flex;
   align-items: center;
+  gap: 14px;
   border-bottom: 2px solid var(--report-accent);
-  padding: 4px 10px 10px;
-  margin-bottom: 10px;
+  padding: 6px 12px 12px;
+  margin-bottom: 9px;
   position: relative;
   z-index: 4;
 }
@@ -131,7 +134,7 @@ body {
   color: #ffffff;
   border-bottom: 0;
   border-radius: 12px;
-  padding: 12px 16px;
+  padding: 13px 16px;
 }
 
 .report-card--tpl-modern .school-name,
@@ -141,26 +144,26 @@ body {
 }
 
 .school-logo {
-  width: 82px;
+  width: 78px;
   height: auto;
   flex-shrink: 0;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   padding: 3px;
 }
 
 .header-text {
-  flex-grow: 1;
+  flex: 1;
   text-align: center;
-  padding-right: 82px;
+  padding-right: 78px;
 }
 
 .school-name {
   font-family: 'Great Vibes', cursive;
   font-size: 40px;
-  line-height: 1.06;
+  line-height: 1.26;
   color: var(--report-accent-dark);
-  margin: 0;
+  margin: 0 0 4px;
   font-weight: 700;
   -webkit-text-stroke: 0.65px currentColor;
   text-shadow: 0.35px 0 0 currentColor;
@@ -170,13 +173,13 @@ body {
 .motto {
   font-style: italic;
   font-weight: 700;
-  font-size: 12.5px;
-  margin: 2px 0;
+  font-size: 12px;
+  margin: 2px 0 2px;
   color: var(--slate);
 }
 
 .address {
-  font-size: 10.5px;
+  font-size: 10.2px;
   font-weight: 600;
   color: var(--slate);
   margin: 1px 0;
@@ -184,11 +187,11 @@ body {
 
 .season-banner {
   display: inline-block;
-  margin: 0 auto 8px;
+  margin: 0 auto 6px;
   padding: 3px 14px;
   border-radius: 999px;
   font-family: 'Sora', sans-serif;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -203,10 +206,10 @@ body {
   font-family: 'Sora', sans-serif;
   font-weight: 800;
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: var(--report-accent-dark);
   text-transform: uppercase;
-  font-size: 13.5px;
+  font-size: 13px;
   letter-spacing: 0.05em;
   position: relative;
   z-index: 4;
@@ -216,18 +219,18 @@ body {
 .info-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px 14px;
-  margin-bottom: 10px;
+  gap: 4px 14px;
+  margin-bottom: 9px;
   border: 1.5px solid var(--report-accent-dark);
   border-radius: 8px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   background: #fafafa;
   position: relative;
   z-index: 4;
 }
 
 .info-item {
-  font-size: 12px;
+  font-size: 11.6px;
   border-bottom: 1px dashed #e2e8f0;
   padding: 2px 0;
 }
@@ -238,7 +241,7 @@ body {
   color: var(--report-accent-dark);
 }
 
-/* Grades Table — compact enough for 20 subjects + longer remarks on 1 A4 sheet */
+/* Grades Table */
 .report-table {
   width: 100%;
   border-collapse: collapse;
@@ -250,10 +253,10 @@ body {
 .report-table th,
 .report-table td {
   border: 1px solid #334155;
-  padding: 5px 8px;
+  padding: 4.5px 8px;
   text-align: left;
-  font-size: 11.8px;
-  line-height: 1.25;
+  font-size: 11.4px;
+  line-height: 1.22;
 }
 
 .report-table th {
@@ -261,7 +264,7 @@ body {
   color: var(--report-accent-dark);
   font-family: 'Sora', sans-serif;
   font-weight: 700;
-  font-size: 11.2px;
+  font-size: 10.8px;
 }
 
 .report-card--tpl-modern .report-table th,
@@ -275,7 +278,7 @@ body {
 }
 
 .report-guide {
-  font-size: 10px;
+  font-size: 9.8px;
   color: var(--slate);
   margin: 5px 0 0;
   position: relative;
@@ -285,7 +288,7 @@ body {
 /* Remarks & Summary */
 .bottom-wrap {
   display: flex;
-  margin-top: 10px;
+  margin-top: 9px;
   gap: 10px;
   align-items: stretch;
   position: relative;
@@ -299,11 +302,11 @@ body {
 
 .comments-table td {
   border: 1px solid #334155;
-  padding: 8px 10px;
+  padding: 7px 9px;
   vertical-align: top;
-  font-size: 11.3px;
-  min-height: 54px;
-  line-height: 1.4;
+  font-size: 11px;
+  min-height: 48px;
+  line-height: 1.38;
   background: #ffffff;
 }
 
@@ -315,10 +318,10 @@ body {
 
 .summary-table td {
   border: 1px solid #334155;
-  padding: 7px 9px;
+  padding: 6px 9px;
   font-family: 'Sora', sans-serif;
   font-weight: 700;
-  font-size: 11.8px;
+  font-size: 11.4px;
   background: #ffffff;
 }
 
@@ -327,26 +330,29 @@ body {
   color: var(--report-accent-dark);
 }
 
-/* Footer & Principal Signature */
+/* Footer & Signed / Date (safely buffered above bottom SVG frame) */
 .report-footer {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 14px;
+  padding-bottom: 4px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 12px;
   position: relative;
   z-index: 4;
 }
 
 .sig-space {
   text-align: center;
-  width: 195px;
+  width: 205px;
+  flex-shrink: 0;
 }
 
 .sig-img {
-  width: 122px;
+  width: 118px;
   height: auto;
-  max-height: 54px;
+  max-height: 50px;
   object-fit: contain;
   display: block;
   margin: 0 auto 2px;
@@ -355,20 +361,31 @@ body {
 
 .sig-line {
   border-top: 2px solid var(--ink);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+.sig-label-main {
+  display: block;
+  font-family: 'Sora', sans-serif;
+  text-transform: uppercase;
+  font-size: 11.2px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.03em;
 }
 
 .timestamp {
   font-size: 10px;
   color: var(--slate);
   font-style: italic;
+  line-height: 1.35;
 }
 
 .season-footer-note {
   font-size: 10px;
   font-weight: 600;
   color: var(--report-accent);
-  margin-top: 3px;
+  margin-top: 2px;
   font-style: normal;
 }
 
@@ -404,18 +421,42 @@ body {
   font-family: 'Sora', sans-serif;
 }
 
-/* Cloned copy used only for canvas capture at fixed 850px width */
+/* Cloned copy used only for canvas capture at fixed 850px desktop width */
 .canvas-clone {
-  position: absolute !important;
-  left: -9999px !important;
+  position: fixed !important;
+  left: -100000px !important;
   top: 0 !important;
   width: 850px !important;
-  min-height: 1120px !important;
+  min-height: 1160px !important;
   transform: none !important;
   margin: 0 !important;
+  box-shadow: none !important;
 }
 
-@media screen and (max-width: 600px) {
-  .header-text { padding-right: 0; }
+@media screen and (max-width: 720px) {
+  .report-card:not(.canvas-clone) {
+    padding: 26px 20px 34px;
+    min-height: auto;
+  }
+  .report-card:not(.canvas-clone) .report-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  .report-card:not(.canvas-clone) .header-text {
+    padding-right: 0;
+  }
+  .report-card:not(.canvas-clone) .school-name {
+    font-size: 32px;
+  }
+  .report-card:not(.canvas-clone) .info-grid {
+    grid-template-columns: 1fr;
+  }
+  .report-card:not(.canvas-clone) .bottom-wrap {
+    flex-direction: column;
+  }
+  .report-card:not(.canvas-clone) .comments-table,
+  .report-card:not(.canvas-clone) .summary-table {
+    width: 100%;
+  }
   .report-wrap { overflow-x: hidden; }
 }
