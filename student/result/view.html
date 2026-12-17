@@ -58,7 +58,7 @@ body.student-shell-page{display:block;padding:0;align-items:stretch;}
         const width = 850;
         const height = Math.max(1160, clone.scrollHeight);
         const canvas = await html2canvas(clone, {
-          scale: 2,
+          scale: 1.5,
           useCORS: true,
           backgroundColor: '#ffffff',
           logging: false,
@@ -66,7 +66,7 @@ body.student-shell-page{display:block;padding:0;align-items:stretch;}
           height,
           windowWidth: width
         });
-        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+        const imgData = canvas.toDataURL('image/jpeg', 0.8);
         const pdf = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
@@ -74,7 +74,7 @@ body.student-shell-page{display:block;padding:0;align-items:stretch;}
         const ratio = Math.min((pdfWidth - margin * 2) / canvas.width, (pdfHeight - margin * 2) / canvas.height);
         const finalWidth = canvas.width * ratio;
         const finalHeight = canvas.height * ratio;
-        pdf.addImage(imgData, 'JPEG', (pdfWidth - finalWidth) / 2, (pdfHeight - finalHeight) / 2, finalWidth, finalHeight);
+        pdf.addImage(imgData, 'JPEG', (pdfWidth - finalWidth) / 2, (pdfHeight - finalHeight) / 2, finalWidth, finalHeight, 'gotegs-result', 'FAST');
         return pdf.output('blob');
       } finally {
         document.body.removeChild(clone);

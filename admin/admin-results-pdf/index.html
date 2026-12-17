@@ -345,7 +345,7 @@
             const width = 850;
             const height = Math.max(1160, card.scrollHeight);
             const canvas = await html2canvas(card, {
-              scale: 2,
+              scale: 1.4,
               useCORS: true,
               backgroundColor: '#ffffff',
               logging: false,
@@ -353,7 +353,7 @@
               height,
               windowWidth: width
             });
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.76);
             pageImages.push({ dataUrl, width: canvas.width, height: canvas.height });
             bytes += Math.ceil(dataUrl.length * 0.75);
 
