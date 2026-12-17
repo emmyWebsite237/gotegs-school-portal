@@ -7,7 +7,7 @@ const SUBJECTS = {
     'home_econs','sec_edu','civic','crs','french','yoruba','music','dic','history','cmp','phe','cca','lit'
   ],
   sss_students: [
-    'maths','english','civic','physics','chem','bio','fmath','dp','econs','agric','crs',
+    'maths','english','civic','physics','chem','bio','fmath','dp','econs','govt','finacc','comme','agric','crs',
     'catering_c_p','digital_tech','yoruba','dic','lit_in_eng'
   ]
 };

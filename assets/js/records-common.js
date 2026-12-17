@@ -28,7 +28,7 @@ const SUBJECT_MAP = {
   },
   sss_students: {
     maths: "MTH", english: "ENG", civic: "CIV", physics: "PHY", chem: "CHM", bio: "BIO",
-    fmath: "FMT", dp: "D.P", econs: "ECO", agric: "AGS", crs: "CRS", catering_c_p: "CAT", digital_tech: "D.TEC",
+    fmath: "FMT", dp: "D.P", econs: "ECO", govt: "GOV", finacc: "FIN", comme: "COM", agric: "AGS", crs: "CRS", catering_c_p: "CAT", digital_tech: "D.TEC",
     yoruba: "YOR", dic: "DIC", lit_in_eng: "LIT",
   },
 };
