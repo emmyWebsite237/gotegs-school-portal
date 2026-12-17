@@ -215,7 +215,7 @@
 
       async function loadSettings() {
         try {
-          const r = await fetch('/api/admin-verify?settings=1', { headers: { Authorization: 'Bearer ' + token() } });
+          const r = await fetch('/api/admin-verify?settings=1', { cache: 'no-store', headers: { Authorization: 'Bearer ' + token() } });
           const d = await r.json().catch(() => ({}));
           if (r.ok) {
             if (d.year) loadedYear = d.year;
@@ -303,6 +303,7 @@
         try {
           const response = await fetch('/api/admin-students', {
             method: 'POST',
+            cache: 'no-store',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
             body: JSON.stringify({ action: 'export-results' }),
             signal: activeController.signal

@@ -189,6 +189,7 @@ function decorate(row, section) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   try {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return res.status(500).json({ error: 'Server misconfigured: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing.' });
@@ -527,17 +528,24 @@ export default async function handler(req, res) {
       const { data, error } = await supabase.from(table).update(update).eq('id', input.id).select('*').maybeSingle();
       if (error) return res.status(400).json({ error: 'Could not save student and result: ' + error.message });
       if (!data) return res.status(404).json({ error: 'Student record not found.' });
+      await supabase.from('student_term_results').update({ student_id: data.student_id }).eq('section', table).eq('student_ref', data.id);
       return res.status(200).json({ success: true, student: decorate(data, table) });
     }
 
     if (action === 'delete') {
-      let existing = await supabase.from(table).select('id,profile_pic_path').eq('id', input.id).maybeSingle();
-      if (existing.error) existing = await supabase.from(table).select('id').eq('id', input.id).maybeSingle();
+      let existing = await supabase.from(table).select('id,student_id,profile_pic_path').eq('id', input.id).maybeSingle();
+      if (existing.error) existing = await supabase.from(table).select('id,student_id').eq('id', input.id).maybeSingle();
       if (existing.error) throw existing.error;
       if (!existing.data) return res.status(404).json({ error: 'Student record not found.' });
       if (existing.data.profile_pic_path) {
         try { await supabase.storage.from('student-profile-pics').remove([existing.data.profile_pic_path]); } catch (_) {}
       }
+      const { error: termDelErr } = await supabase
+        .from('student_term_results')
+        .delete()
+        .eq('section', table)
+        .eq('student_ref', existing.data.id);
+      if (termDelErr) console.error('Could not purge student_term_results:', termDelErr);
       const { error } = await supabase.from(table).delete().eq('id', input.id);
       if (error) return res.status(400).json({ error: 'Could not delete student: ' + error.message });
       return res.status(200).json({ success: true, deleted_id: input.id, section: table });

@@ -130,8 +130,8 @@
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const initials=n=>String(n||'Student').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'GT';
     let all=[],current=null,access=false,year='';
     const placementSection=$('targetSection'),placementClass=$('targetClass'),placementBtn=$('placementBtn'),targetDeptField=$('targetDeptField'),targetDept=$('targetDept');
-    async function api(payload){const res=await fetch('/api/admin-students',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token()},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Request failed.');return data;}
-    async function loadYear(){try{const r=await fetch('/api/admin-verify?settings=1', {headers:{'Authorization':'Bearer '+token()}});const d=await r.json();if(r.ok)year=d.year||'';}catch(_){year='';}}
+    async function api(payload){const res=await fetch('/api/admin-students',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token()},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Request failed.');return data;}
+    async function loadYear(){try{const r=await fetch('/api/admin-verify?settings=1', {cache:'no-store',headers:{'Authorization':'Bearer '+token()}});const d=await r.json();if(r.ok)year=d.year||'';}catch(_){year='';}}
     const classesFor=s=>s==='jss_students'?['JSS 1','JSS 2','JSS 3']:s==='sss_students'?['SSS 1','SSS 2','SSS 3']:['JSS 1','JSS 2','JSS 3','SSS 1','SSS 2','SSS 3'];
     function updateClassFilter(){const values=classesFor(section.value);klass.innerHTML='<option value="all">All classes</option>'+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');}
     function setSelectOptions(el,sec,currentValue){const vals=classesFor(sec);el.innerHTML=vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=currentValue||vals[0]||'';}

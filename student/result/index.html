@@ -232,7 +232,7 @@
 
         try {
           const params = new URLSearchParams({ student_id: s.student_id, pin: value });
-          const res = await fetch('/api/verify-result?' + params.toString());
+          const res = await fetch('/api/verify-result?' + params.toString(), { cache: 'no-store' });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || 'Could not verify result. Please check the PIN.');
 

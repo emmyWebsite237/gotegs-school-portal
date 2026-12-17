@@ -273,6 +273,7 @@ export default async function handler(req, res) {
     // Consolidated admin settings endpoint. Existing /api/admin-settings requests
     // are rewritten here by vercel.json, so no extra Serverless Function is needed.
     if (String(req.query?.settings || '') === '1') {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       if (req.method === 'GET') {
         const { data, error } = await supabase
           .from('admin_portal')

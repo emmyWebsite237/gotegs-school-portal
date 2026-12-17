@@ -197,6 +197,7 @@
       async function api(payload) {
         const res = await fetch('/api/admin-students', {
           method: 'POST',
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
           body: JSON.stringify(payload)
         });

@@ -188,7 +188,7 @@ body {
 .season-banner {
   display: inline-block;
   margin: 0 auto 6px;
-  padding: 3px 14px;
+  padding: 4px 14px 5px;
   border-radius: 999px;
   font-family: 'Sora', sans-serif;
   font-size: 10px;
@@ -197,7 +197,7 @@ body {
   text-transform: uppercase;
   background: var(--report-tint);
   color: var(--report-accent);
-  border: 1px dashed var(--report-accent);
+  border: 1px solid rgba(29, 99, 201, 0.22);
   position: relative;
   z-index: 4;
 }
@@ -231,8 +231,8 @@ body {
 
 .info-item {
   font-size: 11.6px;
-  border-bottom: 1px dashed #e2e8f0;
-  padding: 2px 0;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 2px 0 5px;
 }
 
 .info-label {
@@ -241,7 +241,7 @@ body {
   color: var(--report-accent-dark);
 }
 
-/* Grades Table */
+/* Grades Table — balanced bottom padding keeps text middle-centered inside html2canvas */
 .report-table {
   width: 100%;
   border-collapse: collapse;
@@ -253,10 +253,20 @@ body {
 .report-table th,
 .report-table td {
   border: 1px solid #334155;
-  padding: 4.5px 8px;
-  text-align: left;
+  padding: 3px 8px 7px;
+  vertical-align: middle;
   font-size: 11.4px;
-  line-height: 1.22;
+  line-height: 1.28;
+}
+
+.report-table th:first-child,
+.report-table td:first-child {
+  text-align: left;
+}
+
+.report-table th:not(:first-child),
+.report-table td:not(:first-child) {
+  text-align: center;
 }
 
 .report-table th {
@@ -318,7 +328,8 @@ body {
 
 .summary-table td {
   border: 1px solid #334155;
-  padding: 6px 9px;
+  padding: 4.5px 9px 7.5px;
+  vertical-align: middle;
   font-family: 'Sora', sans-serif;
   font-weight: 700;
   font-size: 11.4px;

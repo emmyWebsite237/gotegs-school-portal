@@ -131,7 +131,6 @@
         <rect x="6" y="1142" width="838" height="12" fill="url(#scallopH_${templateId})" transform="rotate(180 425 1148)" />
         <rect x="6" y="6" width="12" height="1148" fill="url(#scallopV_${templateId})" />
         <rect x="832" y="6" width="12" height="1148" fill="url(#scallopV_${templateId})" transform="rotate(180 838 580)" />
-        <path d="M24 26 Q425 16 826 26 L826 1134 Q425 1144 24 1134 Z" fill="none" stroke="${secondary}" stroke-width="1.35" stroke-dasharray="6 4" opacity="0.65" />
       </svg>`;
 
     const cornerOrnament = (posCls) => {
@@ -141,11 +140,9 @@
            <circle cx="19" cy="19" r="3.2" fill="#dc2626"/>
            <circle cx="24" cy="15" r="2.7" fill="#b91c1c"/>
            <path d="M46 10 L47.5 14 L51.5 14 L48.2 16.5 L49.5 20.5 L46 18 L42.5 20.5 L43.8 16.5 L40.5 14 L44.5 14 Z" fill="#f59e0b"/>`
-        : `<path d="M8 38 C8 16 16 8 38 8" fill="none" stroke="${primary}" stroke-width="2.6" stroke-linecap="round"/>
-           <path d="M14 48 C14 22 22 14 48 14" fill="none" stroke="${gold}" stroke-width="1.6" stroke-dasharray="3 3"/>
-           <circle cx="14" cy="14" r="4" fill="${gold}"/>`;
+        : `<circle cx="14" cy="14" r="3.6" fill="${gold}"/>`;
       return `<svg class="report-corner ${posCls}" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M6 54 Q6 6 54 6" fill="none" stroke="${primary}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M12 40 Q12 12 40 12" fill="none" stroke="${primary}" stroke-width="2" stroke-linecap="round"/>
         ${holly}
       </svg>`;
     };
@@ -215,12 +212,12 @@
       total += subTotal;
       const info = gradeInfo(subTotal);
       return `<tr>
-        <td>${esc(formatSubjectName(s.subject))}</td>
-        <td style="text-align:center;">${s.mtt === null || s.mtt === undefined || s.mtt === '' ? '—' : esc(s.mtt)}</td>
-        <td style="text-align:center;">${s.exam === null || s.exam === undefined || s.exam === '' ? '—' : esc(s.exam)}</td>
-        <td style="text-align:center; font-weight:bold;">${esc(subTotal)}</td>
-        <td style="text-align:center;">${esc(subTotal)}%</td>
-        <td style="text-align:center; font-weight:bold;">${esc(info.g)}</td>
+        <td style="text-align:left; vertical-align:middle;">${esc(formatSubjectName(s.subject))}</td>
+        <td style="text-align:center; vertical-align:middle;">${s.mtt === null || s.mtt === undefined || s.mtt === '' ? '—' : esc(s.mtt)}</td>
+        <td style="text-align:center; vertical-align:middle;">${s.exam === null || s.exam === undefined || s.exam === '' ? '—' : esc(s.exam)}</td>
+        <td style="text-align:center; vertical-align:middle; font-weight:bold;">${esc(subTotal)}</td>
+        <td style="text-align:center; vertical-align:middle;">${esc(subTotal)}%</td>
+        <td style="text-align:center; vertical-align:middle; font-weight:bold;">${esc(info.g)}</td>
       </tr>`;
     }).join('');
 
