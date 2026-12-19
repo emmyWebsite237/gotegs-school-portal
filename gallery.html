@@ -198,7 +198,7 @@
     </div>
 
     <div class="gallery-grid" id="galleryGrid">
-      <div class="empty-state">Loading moments from school cloud storage…</div>
+      <div class="empty-state">Loading school photo album…</div>
     </div>
   </main>
 
@@ -212,37 +212,37 @@
 
   <script src="/assets/js/main.js"></script>
   <script>
-    const GALLERY_ENDPOINT = '/api/admin-verify?gallery=cloudinary';
-    const FALLBACK_ENDPOINT = '/api/admin-verify?gallery=public';
+    const GALLERY_ENDPOINT = '/assets/data/gallery.json';
+
+    function formatGalleryTitle(raw, index) {
+      const text = String(raw || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      if (!text || /^img[\s_\d]*$/i.test(text) || /^dsc[\s_\d]*$/i.test(text) || /^\d+$/.test(text)) {
+        return `Go-Tegs Campus Life • ${index + 1}`;
+      }
+      return text;
+    }
 
     async function renderGallery() {
       const grid = document.getElementById('galleryGrid');
       const count = document.getElementById('galleryCount');
 
       try {
-        let images = [];
-        let cursor = '';
-        do {
-          const url = new URL(GALLERY_ENDPOINT, window.location.origin);
-          if (cursor) url.searchParams.set('cursor', cursor);
-          const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || 'Cloudinary gallery could not be loaded.');
-          images.push(...(data.images || []));
-          cursor = data.next_cursor || '';
-        } while (cursor);
+        const res = await fetch(GALLERY_ENDPOINT, { headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error('Gallery manifest could not be loaded.');
+        const images = Array.isArray(data.images) ? data.images : [];
 
         if (!images.length) {
           count.textContent = '0 photos found';
-          grid.innerHTML = '<div class="empty-state">No photos uploaded to Cloudinary yet.</div>';
+          grid.innerHTML = '<div class="empty-state">No photos listed in the school gallery yet.</div>';
           return;
         }
 
         count.innerHTML = `Showing <strong>${images.length}</strong> photo${images.length === 1 ? '' : 's'}`;
         grid.innerHTML = images.map((image, i) => {
-          const title = String(image.title || image.public_id || `School Life • ${i+1}`);
-          const url = String(image.cloudinary_url || image.secure_url || '');
-          const alt = String(image.alt_text || title || 'Go-Tegs gallery image');
+          const title = formatGalleryTitle(image.title || image.public_id, i);
+          const url = String(image.url || image.cloudinary_url || image.secure_url || '');
+          const alt = formatGalleryTitle(image.alt_text || title, i);
           return `
             <figure class="gallery-item-card">
               <img src="${url.replace(/"/g, '&quot;')}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy" />
@@ -258,30 +258,8 @@
           });
         });
       } catch (err) {
-        try {
-          const fallback = await fetch(FALLBACK_ENDPOINT, { headers: { Accept: 'application/json' } });
-          const data = await fallback.json().catch(() => ({}));
-          const fallbackImages = data.images || [];
-          if (!fallbackImages.length) throw err;
-
-          count.innerHTML = `Showing <strong>${fallbackImages.length}</strong> photos`;
-          grid.innerHTML = fallbackImages.map((image, i) => `
-            <figure class="gallery-item-card">
-              <img src="${String(image.cloudinary_url||'').replace(/"/g, '&quot;')}" alt="${String(image.alt_text||'School photo').replace(/"/g, '&quot;')}" loading="lazy" />
-              <figcaption>${String(image.title || `Photo ${i+1}`).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</figcaption>
-            </figure>
-          `).join('');
-
-          grid.querySelectorAll('.gallery-item-card').forEach(card => {
-            card.addEventListener('click', () => {
-              const img = card.querySelector('img');
-              if (img) openLightbox(img.src);
-            });
-          });
-        } catch (fbErr) {
-          count.textContent = 'Gallery unavailable';
-          grid.innerHTML = '<div class="empty-state">Photos could not be loaded at this time. Please check your internet connection or server settings.</div>';
-        }
+        count.textContent = 'Gallery unavailable';
+        grid.innerHTML = '<div class="empty-state">Photos could not be loaded at this time. Please refresh and try again.</div>';
       }
     }
 

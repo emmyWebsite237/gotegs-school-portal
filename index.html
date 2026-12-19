@@ -235,30 +235,32 @@
         }
       });
 
-      fetch('/api/admin-verify?gallery=cloudinary')
+      fetch('/assets/data/gallery.json')
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
-          const items = data && Array.isArray(data.photos) ? data.photos : [];
+          const items = data && Array.isArray(data.images) ? data.images : (data && Array.isArray(data.photos) ? data.photos : []);
           if (!items.length) return;
 
-          if (heroPhoto && items[0].url) {
-            heroPhoto.src = items[0].url;
+          const firstUrl = items[0] && (items[0].url || items[0].cloudinary_url);
+          if (heroPhoto && firstUrl) {
+            heroPhoto.src = firstUrl;
           }
 
           if (galleryGrid) {
             const previewItems = items.slice(0, 3);
             galleryGrid.textContent = '';
             previewItems.forEach(function (item, idx) {
-              if (!item || !item.url) return;
+              const imgUrl = item && (item.url || item.cloudinary_url);
+              if (!imgUrl) return;
               const caption = cleanCaption(item.caption || item.title, idx);
               const btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'campus-card';
-              btn.setAttribute('data-src', item.url);
+              btn.setAttribute('data-src', imgUrl);
               btn.setAttribute('data-caption', caption);
 
               const img = document.createElement('img');
-              img.src = item.url;
+              img.src = imgUrl;
               img.alt = caption;
               img.loading = 'lazy';
 
