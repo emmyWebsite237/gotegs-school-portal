@@ -303,7 +303,7 @@
         <div class="sig-space">
           <img class="sig-img" src="/assets/img/signature.png" alt="Authorized Signature" onerror="this.style.display='none'" />
           <div class="sig-line"></div>
-          <strong class="sig-label-main">Signed / Date</strong>
+          <strong class="sig-label-main">Signed</strong>
         </div>
       </div>
     </div>`;
