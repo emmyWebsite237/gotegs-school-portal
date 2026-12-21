@@ -115,22 +115,36 @@
     const secondary = isXmas ? '#166534' : '#b45309';
     const gold = '#d97706';
 
+    let topWave = 'M 28 15';
+    let bottomWave = 'M 28 1145';
+    let dots = '';
+    const hStep = 34;
+    for (let x = 28; x + hStep <= 824; x += hStep) {
+      const mid = x + hStep / 2;
+      const nx = x + hStep;
+      topWave += ` Q ${mid} 4 ${nx} 15`;
+      bottomWave += ` Q ${mid} 1156 ${nx} 1145`;
+      dots += `<circle cx="${mid}" cy="16" r="1.5" fill="${gold}"/><circle cx="${mid}" cy="1144" r="1.5" fill="${gold}"/>`;
+    }
+
+    let leftWave = 'M 15 28';
+    let rightWave = 'M 835 28';
+    const vStep = 34;
+    for (let y = 28; y + vStep <= 1134; y += vStep) {
+      const midY = y + vStep / 2;
+      const ny = y + vStep;
+      leftWave += ` Q 4 ${midY} 15 ${ny}`;
+      rightWave += ` Q 846 ${midY} 835 ${ny}`;
+      dots += `<circle cx="16" cy="${midY}" r="1.5" fill="${gold}"/><circle cx="834" cy="${midY}" r="1.5" fill="${gold}"/>`;
+    }
+
     const waveFrame = `
       <svg class="report-frame-svg" viewBox="0 0 850 1160" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <pattern id="scallopH_${templateId}" width="34" height="12" patternUnits="userSpaceOnUse">
-            <path d="M0 9 Q8.5 1 17 9 T34 9" fill="none" stroke="${primary}" stroke-width="2" />
-            <circle cx="17" cy="10" r="1.5" fill="${gold}" />
-          </pattern>
-          <pattern id="scallopV_${templateId}" width="12" height="34" patternUnits="userSpaceOnUse">
-            <path d="M9 0 Q1 8.5 9 17 T9 34" fill="none" stroke="${primary}" stroke-width="2" />
-            <circle cx="10" cy="17" r="1.5" fill="${gold}" />
-          </pattern>
-        </defs>
-        <rect x="6" y="6" width="838" height="12" fill="url(#scallopH_${templateId})" />
-        <rect x="6" y="1142" width="838" height="12" fill="url(#scallopH_${templateId})" transform="rotate(180 425 1148)" />
-        <rect x="6" y="6" width="12" height="1148" fill="url(#scallopV_${templateId})" />
-        <rect x="832" y="6" width="12" height="1148" fill="url(#scallopV_${templateId})" transform="rotate(180 838 580)" />
+        <path d="${topWave}" fill="none" stroke="${primary}" stroke-width="2" stroke-linecap="round" />
+        <path d="${bottomWave}" fill="none" stroke="${primary}" stroke-width="2" stroke-linecap="round" />
+        <path d="${leftWave}" fill="none" stroke="${primary}" stroke-width="2" stroke-linecap="round" />
+        <path d="${rightWave}" fill="none" stroke="${primary}" stroke-width="2" stroke-linecap="round" />
+        ${dots}
       </svg>`;
 
     const cornerOrnament = (posCls) => {

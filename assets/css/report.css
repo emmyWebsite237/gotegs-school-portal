@@ -438,6 +438,8 @@ body {
   left: -100000px !important;
   top: 0 !important;
   width: 850px !important;
+  min-width: 850px !important;
+  max-width: 850px !important;
   min-height: 1160px !important;
   transform: none !important;
   margin: 0 !important;
