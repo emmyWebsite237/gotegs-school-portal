@@ -31,17 +31,28 @@ export default async function handler(req, res) {
         .order('created_at', { ascending: false });
       if (error) throw error;
       const now = new Date();
+      const activeQuizzes = (quizzes || []).filter(q => {
+        if (q.expires_at && new Date(q.expires_at) < now) return false;
+        if (q.library_visible !== true && q.class_restriction && norm(q.class_restriction) !== norm(cleanClass)) return false;
+        return true;
+      });
+      const ids = activeQuizzes.map(q => q.id);
+      const attemptsByQuiz = Object.create(null);
+      const questionsByQuiz = Object.create(null);
+      if (ids.length) {
+        const [{ data: attemptRows, error: aErr }, { data: questionRows, error: qErr }] = await Promise.all([
+          supabase.from('quiz_code_attempts').select('quiz_code_id').eq('student_id', cleanStudentId).in('quiz_code_id', ids),
+          supabase.from('quiz_code_questions').select('quiz_code_id').in('quiz_code_id', ids),
+        ]);
+        if (aErr) throw aErr;
+        if (qErr) throw qErr;
+        for (const row of attemptRows || []) attemptsByQuiz[row.quiz_code_id] = (attemptsByQuiz[row.quiz_code_id] || 0) + 1;
+        for (const row of questionRows || []) questionsByQuiz[row.quiz_code_id] = (questionsByQuiz[row.quiz_code_id] || 0) + 1;
+      }
       const available = [];
-      for (const q of quizzes || []) {
-        if (q.expires_at && new Date(q.expires_at) < now) continue;
-        // Practice-library quizzes are explicitly open to every class.
-        if (q.library_visible !== true && q.class_restriction && norm(q.class_restriction) !== norm(cleanClass)) continue;
-        const { count, error: countError } = await supabase.from('quiz_code_attempts').select('*', { count: 'exact', head: true }).eq('quiz_code_id', q.id).eq('student_id', cleanStudentId);
-        if (countError) throw countError;
-        // A null attempts_allowed means unlimited practice attempts.
-        if (q.attempts_allowed != null && (count || 0) >= Number(q.attempts_allowed)) continue;
-        const { count: questionCount, error: qCountError } = await supabase.from('quiz_code_questions').select('*', { count: 'exact', head: true }).eq('quiz_code_id', q.id);
-        if (qCountError) throw qCountError;
+      for (const q of activeQuizzes) {
+        const count = attemptsByQuiz[q.id] || 0;
+        if (q.attempts_allowed != null && count >= Number(q.attempts_allowed)) continue;
         available.push({
           id: q.id,
           title: q.title,
@@ -49,8 +60,8 @@ export default async function handler(req, res) {
           class_restriction: q.class_restriction,
           time_limit_minutes: q.time_limit_minutes,
           time_limit_seconds: q.time_limit_seconds ?? (q.time_limit_minutes != null ? Number(q.time_limit_minutes) * 60 : null),
-          attempts_remaining: q.attempts_allowed == null ? null : Number(q.attempts_allowed) - Number(count || 0),
-          question_count: Number(questionCount || 0),
+          attempts_remaining: q.attempts_allowed == null ? null : Number(q.attempts_allowed) - count,
+          question_count: Number(questionsByQuiz[q.id] || 0),
           expires_at: q.expires_at,
           created_at: q.created_at,
         });
