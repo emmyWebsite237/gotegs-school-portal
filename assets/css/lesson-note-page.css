@@ -6,6 +6,9 @@
 
 html.note-protected,
 body.note-protected {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background: #f8fafc;
   color: #0f172a;
   font-family: var(--font-body, 'Inter', system-ui, -apple-system, sans-serif);
@@ -14,6 +17,14 @@ body.note-protected {
   -ms-user-select: none !important;
   user-select: none !important;
   -webkit-touch-callout: none !important;
+}
+
+.site-header,
+#navbar-placeholder,
+#footer-placeholder {
+  width: 100%;
+  max-width: 100%;
+  flex-shrink: 0;
 }
 
 body.note-protected * {
@@ -45,9 +56,22 @@ body.note-protected svg {
 }
 
 .note-page-shell {
+  width: 100%;
   max-width: 980px;
+  min-width: 0;
   margin: 0 auto;
   padding: 2rem 1.25rem 4.5rem;
+  box-sizing: border-box;
+}
+
+.note-card,
+.note-document,
+.note-scheme-card,
+.note-scheme-body,
+.note-week-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -233,7 +257,10 @@ body.note-protected svg {
 
 /* Tables inside Lesson Notes (horizontal left-right scroll + drag scroll) */
 .note-table-scroll {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -243,6 +270,7 @@ body.note-protected svg {
   cursor: grab;
   scrollbar-width: thin;
   scrollbar-color: #94a3b8 #f1f5f9;
+  box-sizing: border-box;
 }
 
 .note-table-scroll.is-dragging {
@@ -355,13 +383,14 @@ body.note-protected svg {
 }
 
 .note-scheme-table {
-  min-width: 600px;
+  width: max-content;
+  min-width: 100%;
 }
 
 .note-scheme-table th:first-child,
 .note-scheme-table td:first-child {
-  width: 105px;
-  min-width: 105px;
+  width: 96px;
+  min-width: 96px;
   white-space: nowrap;
   font-weight: 700;
   color: #1d4ed8;
@@ -369,7 +398,7 @@ body.note-protected svg {
 
 .note-scheme-table th:nth-child(2),
 .note-scheme-table td:nth-child(2) {
-  min-width: 460px;
+  min-width: 360px;
   line-height: 1.42;
 }
 
