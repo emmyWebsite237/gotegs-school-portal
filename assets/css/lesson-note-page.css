@@ -295,39 +295,79 @@ body.note-protected svg {
   background: #64748b;
 }
 
-.note-content-table {
-  width: 100%;
+.note-content-table,
+.note-table {
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 0.91rem;
+  line-height: 1.48;
   text-align: left;
   background: #ffffff;
 }
 
 .note-content-table th,
-.note-content-table td {
-  padding: 0.72rem 0.95rem;
+.note-content-table td,
+.note-table th,
+.note-table td {
+  padding: 0.68rem 0.9rem;
   border-bottom: 1px solid #e2e8f0;
   border-right: 1px solid #f1f5f9;
   vertical-align: top;
+  min-width: 145px;
+  max-width: 340px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.note-table-scroll td.note-cell-wide,
+.note-table-scroll th.note-cell-wide {
+  min-width: 245px;
+  max-width: 380px;
+}
+
+.note-table-scroll td.note-cell-compact,
+.note-table-scroll th.note-cell-compact {
+  min-width: 68px;
+  max-width: 140px;
+  text-align: center;
+}
+
+.note-content-table td p,
+.note-table td p {
+  margin: 0 0 0.28rem;
+  text-align: left !important;
+  line-height: 1.45;
+}
+
+.note-content-table td p:last-child,
+.note-table td p:last-child {
+  margin-bottom: 0;
 }
 
 .note-content-table th:last-child,
-.note-content-table td:last-child {
+.note-content-table td:last-child,
+.note-table th:last-child,
+.note-table td:last-child {
   border-right: none;
 }
 
-.note-content-table th {
+.note-content-table th,
+.note-table th {
   background: #f1f5f9;
   font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
   font-weight: 700;
   color: #0f172a;
 }
 
-.note-content-table tr:nth-child(even) td {
+.note-content-table tr:nth-child(even) td,
+.note-table tr:nth-child(even) td {
   background: #fafcff;
 }
 
-.note-content-table tr:last-child td {
+.note-content-table tr:last-child td,
+.note-table tr:last-child td {
   border-bottom: none;
 }
 
