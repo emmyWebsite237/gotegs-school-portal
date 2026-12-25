@@ -228,6 +228,7 @@
   </main>
 
   <script src="/assets/js/main.js"></script>
+  <script src="/assets/js/gotegs-image-cropper.js"></script>
   <script>
     (function(){
       const KEY = 'gotegs_student_session';
@@ -268,29 +269,72 @@
         msg.style.color = isErr ? '#ef4444' : '#10b981';
       };
 
+      let pendingCroppedDataUrl = null;
+
+      input.addEventListener('change', () => {
+        const f = input.files?.[0];
+        if (!f) return;
+        if (!/^image\/(jpeg|png|webp)$/i.test(f.type)) {
+          setMsg('Please choose a JPG, PNG, or WebP image.', true);
+          input.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (window.GoTegsImageCropper) {
+            window.GoTegsImageCropper.open(
+              String(reader.result),
+              (croppedUrl) => {
+                pendingCroppedDataUrl = croppedUrl;
+                img.src = croppedUrl;
+                wrap.classList.remove('show-initials');
+                setMsg('Crop applied! Click "Save Picture" to upload.', false);
+              },
+              () => {
+                input.value = '';
+              }
+            );
+          } else {
+            pendingCroppedDataUrl = String(reader.result);
+            img.src = pendingCroppedDataUrl;
+          }
+        };
+        reader.readAsDataURL(f);
+      });
+
       upload.addEventListener('click', async () => {
         const f = input.files?.[0];
-        if(!f) { setMsg('Please select an image file first.', true); return; }
-        if(f.size > 2 * 1024 * 1024) { setMsg('The file must be less than 2 MB.', true); return; }
-        
+        if (!pendingCroppedDataUrl && !f) { setMsg('Please select an image file first.', true); return; }
+        if (!pendingCroppedDataUrl && f.size > 2 * 1024 * 1024) { setMsg('The file must be less than 2 MB.', true); return; }
+
         upload.disabled = true; remove.disabled = true; upload.textContent = 'Uploading…';
         try {
-          const data = await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => resolve(String(r.result).split(',').pop());
-            r.onerror = () => reject(new Error('Could not read image file.'));
-            r.readAsDataURL(f);
-          });
+          let data;
+          let mimeType = 'image/jpeg';
+          let fileName = 'profile.jpg';
+          if (pendingCroppedDataUrl) {
+            data = pendingCroppedDataUrl.split(',').pop();
+          } else {
+            mimeType = f.type;
+            fileName = f.name;
+            data = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(String(r.result).split(',').pop());
+              r.onerror = () => reject(new Error('Could not read image file.'));
+              r.readAsDataURL(f);
+            });
+          }
           const res = await fetch('/api/student-profile', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ student_id: s.student_id, pin: s.pin, section: s.section, file_name: f.name, mime_type: f.type, data })
+            body: JSON.stringify({ student_id: s.student_id, pin: s.pin, section: s.section, file_name: fileName, mime_type: mimeType, data })
           });
           const d = await res.json().catch(()=>({}));
           if(!res.ok) throw new Error(d.error || 'Failed to update photo.');
           s.profile_pic_url = d.profile_pic_url || null;
           s.profile_pic_removed = false;
           s.lastActivity = Date.now();
+          pendingCroppedDataUrl = null;
           localStorage.setItem(KEY, JSON.stringify(s));
           setMsg('Profile photo updated successfully!', false);
           input.value = '';

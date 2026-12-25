@@ -3,279 +3,363 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Go-Tegs International School — Nursery, Primary, and Secondary education in Isheri Olofin, Lagos." />
+  <meta name="description" content="Go-Tegs International School — Nursery, Primary, Junior &amp; Senior Secondary school in Isheri Olofin, Lagos." />
   <title>Go-Tegs International School — Learn • Lead • Become</title>
 
   <link rel="icon" type="image/png" href="/assets/img/logo.png" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/assets/css/style.css" />
-  <link rel="stylesheet" href="/assets/css/home.css" />
+  <style>
+    :root {
+      --gt-ink: #17202a;
+      --gt-muted: #52606d;
+      --gt-line: #e4e1d9;
+      --gt-paper: #faf9f6;
+      --gt-card: #ffffff;
+      --gt-green: #14532d;
+      --gt-green-soft: #ecfdf5;
+      --gt-gold: #a16207;
+      --gt-serif: 'Newsreader', Georgia, serif;
+      --gt-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--gt-paper);
+      color: var(--gt-ink);
+      font-family: var(--gt-sans);
+    }
+
+    .gt-home {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+
+    .gt-intro {
+      background: var(--gt-card);
+      border: 1px solid var(--gt-line);
+      border-radius: 16px;
+      padding: 2.75rem 2.5rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .gt-crest {
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
+      border: 1px solid var(--gt-line);
+      background: #fff;
+      padding: 10px;
+      object-fit: contain;
+    }
+
+    .gt-location {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gt-green);
+      margin-bottom: 0.5rem;
+    }
+
+    .gt-intro h1 {
+      font-family: var(--gt-serif);
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 0.75rem;
+      color: var(--gt-ink);
+    }
+
+    .gt-intro p {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--gt-muted);
+      margin: 0 0 1.4rem;
+      max-width: 640px;
+    }
+
+    .gt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .gt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.72rem 1.3rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .gt-btn--primary {
+      background: var(--gt-green);
+      color: #ffffff;
+    }
+
+    .gt-btn--primary:hover {
+      background: #0f3f22;
+    }
+
+    .gt-btn--secondary {
+      background: var(--gt-paper);
+      color: var(--gt-ink);
+      border: 1px solid var(--gt-line);
+    }
+
+    .gt-btn--secondary:hover {
+      border-color: var(--gt-green);
+      color: var(--gt-green);
+    }
+
+    .gt-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 2.25rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--gt-line);
+    }
+
+    .gt-section-head h2 {
+      font-family: var(--gt-serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .gt-section-head a {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--gt-green);
+      text-decoration: none;
+    }
+
+    .gt-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .gt-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .gt-card {
+      background: var(--gt-card);
+      border: 1px solid var(--gt-line);
+      border-radius: 14px;
+      padding: 1.35rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .gt-card:hover {
+      border-color: var(--gt-green);
+      transform: translateY(-2px);
+    }
+
+    .gt-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gt-green);
+      background: var(--gt-green-soft);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .gt-card h3 {
+      font-family: var(--gt-serif);
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin: 0 0 0.45rem;
+    }
+
+    .gt-card p {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--gt-muted);
+      margin: 0;
+    }
+
+    .gt-card-link {
+      margin-top: 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gt-green);
+    }
+
+    .gt-notice {
+      margin-top: 2rem;
+      background: #f0f5f2;
+      border: 1px solid #cce0d4;
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .gt-notice h3 {
+      font-family: var(--gt-serif);
+      font-size: 1.22rem;
+      margin: 0 0 0.25rem;
+      color: var(--gt-green);
+    }
+
+    .gt-notice p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--gt-muted);
+    }
+
+    @media (max-width: 900px) {
+      .gt-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gt-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .gt-intro {
+        grid-template-columns: 1fr;
+        padding: 1.75rem 1.35rem;
+        gap: 1.25rem;
+      }
+      .gt-crest { width: 72px; height: 72px; }
+      .gt-grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <div id="navbar-placeholder"></div>
 
-  <main class="home-main">
-    <!-- 1. Compact Hero -->
-    <section class="home-hero">
-      <div class="container home-hero-grid">
+  <main class="gt-home">
+    <section class="gt-intro" aria-label="Welcome to Go-Tegs International School">
+      <img class="gt-crest" src="/assets/img/logo.png" alt="Go-Tegs International School Crest" />
+      <div>
+        <div class="gt-location">Isheri Olofin, Alimosho, Lagos &bull; Creche to SS3</div>
+        <h1>Go-Tegs International School</h1>
+        <p>
+          An open, welcoming school portal for students, parents, and visitors. Browse our academic programmes, school updates, gallery, and admissions freely—or sign in with your Student ID and PIN to access protected class lesson notes, quizzes, and results.
+        </p>
+        <div class="gt-actions">
+          <a href="/student/index.html" class="gt-btn gt-btn--primary">Student Portal Login</a>
+          <a href="/enrolment.html" class="gt-btn gt-btn--secondary">Admissions</a>
+          <a href="/about.html" class="gt-btn gt-btn--secondary">About Us</a>
+          <a href="/contact.html" class="gt-btn gt-btn--secondary">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="gt-section-head">
+      <h2>Academic Divisions</h2>
+      <a href="/about.html">Full overview &rarr;</a>
+    </div>
+    <section class="gt-grid-4" aria-label="Academic Divisions">
+      <article class="gt-card">
         <div>
-          <div class="hero-eyebrow">
-            <span class="hero-eyebrow-dot" aria-hidden="true"></span>
-            Isheri Olofin, Lagos • Creche to SS3
-          </div>
-          <h1 class="hero-title">Raising Confident Learners to <span>Learn, Lead &amp; Become.</span></h1>
-          <p class="hero-lead">
-            Structured Nigerian and international-standard academics, caring mentorship, and digital learning portals from Early Years through Senior Secondary.
-          </p>
-
-          <div class="hero-actions">
-            <a href="/enrolment.html" class="btn-hero-primary">Apply for Admission</a>
-            <a href="/student/index.html" class="btn-hero-secondary">Student Portal</a>
-          </div>
-
-          <div class="hero-metrics">
-            <div class="hero-metric">
-              <strong>4 Stages</strong>
-              <span>Creche to SS3</span>
-            </div>
-            <div class="hero-metric">
-              <strong>Small Classes</strong>
-              <span>Guided Attention</span>
-            </div>
-            <div class="hero-metric">
-              <strong>Digital Portal</strong>
-              <span>Notes &amp; Results</span>
-            </div>
-            <div class="hero-metric">
-              <strong>Admissions</strong>
-              <span>Now Open</span>
-            </div>
-          </div>
+          <span class="gt-tag">Ages 1 &ndash; 5</span>
+          <h3>Early Years</h3>
+          <p>Phonics, early numeracy, sensory play, and attentive daily care in a safe nursery setting.</p>
         </div>
-
-        <div class="hero-visual">
-          <div class="hero-photo-frame">
-            <img id="homeHeroPhoto" src="/assets/img/go-tegs-classroom.jpg" alt="Go-Tegs International School campus" />
-            <div class="hero-photo-badge">
-              <div class="hero-photo-crest">
-                <img src="/assets/img/logo.png" alt="Go-Tegs Crest" />
-                <div>
-                  <strong>Go-Tegs Campus</strong>
-                  <span>Isheri Olofin, Alimosho, Lagos</span>
-                </div>
-              </div>
-              <a href="/enrolment.html" class="hero-photo-link">Enrol →</a>
-            </div>
-          </div>
+        <a href="/enrolment.html" class="gt-card-link">Enrol &rarr;</a>
+      </article>
+      <article class="gt-card">
+        <div>
+          <span class="gt-tag">Basic 1 &ndash; 5</span>
+          <h3>Primary School</h3>
+          <p>Strong literacy, mathematics, science inquiry, and steady character formation.</p>
         </div>
-      </div>
+        <a href="/enrolment.html" class="gt-card-link">Enrol &rarr;</a>
+      </article>
+      <article class="gt-card">
+        <div>
+          <span class="gt-tag">JSS 1 &ndash; 3</span>
+          <h3>Junior Secondary</h3>
+          <p>Broad STEM, technology, humanities, and BECE readiness with structured topic-by-topic notes.</p>
+        </div>
+        <a href="/enrolment.html" class="gt-card-link">Enrol &rarr;</a>
+      </article>
+      <article class="gt-card">
+        <div>
+          <span class="gt-tag">SS 1 &ndash; 3</span>
+          <h3>Senior Secondary</h3>
+          <p>Science, Commercial, and Arts tracks prepared thoroughly for WAEC, NECO, and JAMB.</p>
+        </div>
+        <a href="/enrolment.html" class="gt-card-link">Enrol &rarr;</a>
+      </article>
     </section>
 
-    <!-- 2. Brief 4-Division Overview -->
-    <section class="home-section">
-      <div class="container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker">Academic Divisions</span>
-            <h2 class="section-heading">Clear Pathways Across Every Stage</h2>
-          </div>
-          <a href="/about.html" class="section-more-link">About Our School →</a>
+    <div class="gt-section-head">
+      <h2>Open Portal Directory</h2>
+      <a href="/updates.html">School updates &rarr;</a>
+    </div>
+    <section class="gt-grid-3" aria-label="Portal Directory">
+      <a href="/updates.html" class="gt-card">
+        <div>
+          <span class="gt-tag">Public</span>
+          <h3>Updates &amp; Announcements</h3>
+          <p>Term dates, resumption notices, examination schedules, and school-wide news.</p>
         </div>
-
-        <div class="divisions-grid">
-          <article class="division-card">
-            <div>
-              <span class="division-tag">Ages 1 – 5</span>
-              <h3>Early Years</h3>
-              <p>Phonics, early numeracy, sensory play, and warm daily care in a safe nursery setting.</p>
-            </div>
-            <a href="/enrolment.html" class="division-link">Explore →</a>
-          </article>
-
-          <article class="division-card">
-            <div>
-              <span class="division-tag">Basic 1 – 5</span>
-              <h3>Primary School</h3>
-              <p>Strong literacy, mathematics, science inquiry, and confident communication habits.</p>
-            </div>
-            <a href="/enrolment.html" class="division-link">Explore →</a>
-          </article>
-
-          <article class="division-card">
-            <div>
-              <span class="division-tag">JSS 1 – 3</span>
-              <h3>Junior Secondary</h3>
-              <p>Broad STEM, technology, humanities, and BECE preparation with structured study notes.</p>
-            </div>
-            <a href="/enrolment.html" class="division-link">Explore →</a>
-          </article>
-
-          <article class="division-card">
-            <div>
-              <span class="division-tag">SS 1 – 3</span>
-              <h3>Senior Secondary</h3>
-              <p>Focused Science, Commercial, and Arts streams geared toward WAEC, NECO, and JAMB success.</p>
-            </div>
-            <a href="/enrolment.html" class="division-link">Explore →</a>
-          </article>
+        <span class="gt-card-link">Read updates &rarr;</span>
+      </a>
+      <a href="/gallery.html" class="gt-card">
+        <div>
+          <span class="gt-tag">Public</span>
+          <h3>School Gallery</h3>
+          <p>Browse real event photos and moments captured across campus activities.</p>
         </div>
-      </div>
+        <span class="gt-card-link">Open gallery &rarr;</span>
+      </a>
+      <a href="/faq.html" class="gt-card">
+        <div>
+          <span class="gt-tag">Public</span>
+          <h3>Admissions &amp; FAQ</h3>
+          <p>Answers to common questions about enrolment, portal access, fees, and academics.</p>
+        </div>
+        <span class="gt-card-link">View FAQ &rarr;</span>
+      </a>
     </section>
 
-    <!-- 3. Brief Campus Preview & Student Portal Strip -->
-    <section class="home-section home-section-alt">
-      <div class="container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker">Campus Life</span>
-            <h2 class="section-heading">Inside Go-Tegs</h2>
-          </div>
-          <a href="/gallery.html" class="section-more-link">View Full Gallery →</a>
-        </div>
-
-        <div class="campus-preview-grid" id="homeGalleryCards">
-          <button type="button" class="campus-card" data-src="/assets/img/go-tegs-classroom.jpg" data-caption="Classroom Learning Session">
-            <img src="/assets/img/go-tegs-classroom.jpg" alt="Classroom Learning Session" loading="lazy" />
-            <span class="campus-card-caption">Classroom Learning Session</span>
-          </button>
-          <button type="button" class="campus-card" data-src="/assets/img/go-tegs-classroom.jpg" data-caption="Academic Mentorship &amp; Study">
-            <img src="/assets/img/go-tegs-classroom.jpg" alt="Academic Mentorship &amp; Study" loading="lazy" />
-            <span class="campus-card-caption">Academic Mentorship &amp; Study</span>
-          </button>
-          <button type="button" class="campus-card" data-src="/assets/img/go-tegs-classroom.jpg" data-caption="Campus Activities in Lagos">
-            <img src="/assets/img/go-tegs-classroom.jpg" alt="Campus Activities in Lagos" loading="lazy" />
-            <span class="campus-card-caption">Campus Activities in Lagos</span>
-          </button>
-        </div>
-
-        <div class="portal-strip">
-          <div class="portal-strip-copy">
-            <h3>Student Learning Portal</h3>
-            <p>Access class lesson notes, practice quizzes, and termly report cards securely online.</p>
-          </div>
-          <div class="portal-strip-actions">
-            <a href="/student/index.html" class="btn-strip-gold">Sign In</a>
-            <a href="/contact.html" class="btn-strip-outline">Contact School</a>
-          </div>
-        </div>
+    <section class="gt-notice" aria-label="Protected Lesson Notes">
+      <div>
+        <h3>Student Learning Workspace</h3>
+        <p>Class lesson notes are strictly protected behind Student ID &amp; PIN login. Practice quizzes and term report cards are available inside your dashboard.</p>
+      </div>
+      <div class="gt-actions">
+        <a href="/student/index.html" class="gt-btn gt-btn--primary">Sign In to Portal</a>
+        <a href="/student/store/" class="gt-btn gt-btn--secondary">School Store</a>
       </div>
     </section>
   </main>
 
-  <div class="home-lightbox" id="homeLightbox" aria-hidden="true" role="dialog" aria-label="Campus photo preview">
-    <div class="home-lightbox-dialog">
-      <button type="button" class="home-lightbox-close" id="homeLightboxClose" aria-label="Close photo preview">&times;</button>
-      <img id="homeLightboxImg" src="" alt="Campus photo" />
-      <p class="home-lightbox-caption" id="homeLightboxCaption"></p>
-    </div>
-  </div>
-
   <div id="footer-placeholder"></div>
-
   <script src="/assets/js/main.js"></script>
-  <script>
-    (function () {
-      const DEFAULT_CAPTIONS = [
-        'Classroom Learning Session',
-        'Student Collaboration & Mentorship',
-        'Go-Tegs Campus Life'
-      ];
-
-      function cleanCaption(raw, index) {
-        const text = String(raw || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-        if (!text || /^img[\s_\d]*$/i.test(text) || /^dsc[\s_\d]*$/i.test(text) || /^\d+$/.test(text)) {
-          return DEFAULT_CAPTIONS[index % DEFAULT_CAPTIONS.length];
-        }
-        return text;
-      }
-
-      const galleryGrid = document.getElementById('homeGalleryCards');
-      const heroPhoto = document.getElementById('homeHeroPhoto');
-      const lightbox = document.getElementById('homeLightbox');
-      const lightboxImg = document.getElementById('homeLightboxImg');
-      const lightboxCaption = document.getElementById('homeLightboxCaption');
-      const lightboxClose = document.getElementById('homeLightboxClose');
-
-      function openLightbox(src, caption) {
-        if (!lightbox || !lightboxImg || !src) return;
-        lightboxImg.src = src;
-        lightboxImg.alt = caption || 'Campus photo';
-        if (lightboxCaption) lightboxCaption.textContent = caption || '';
-        lightbox.classList.add('open');
-        lightbox.setAttribute('aria-hidden', 'false');
-      }
-
-      function closeLightbox() {
-        if (!lightbox) return;
-        lightbox.classList.remove('open');
-        lightbox.setAttribute('aria-hidden', 'true');
-      }
-
-      if (galleryGrid) {
-        galleryGrid.addEventListener('click', function (event) {
-          const card = event.target.closest('.campus-card');
-          if (!card) return;
-          openLightbox(card.getAttribute('data-src'), card.getAttribute('data-caption'));
-        });
-      }
-
-      if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-      if (lightbox) {
-        lightbox.addEventListener('click', function (event) {
-          if (event.target === lightbox) closeLightbox();
-        });
-      }
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && lightbox && lightbox.classList.contains('open')) {
-          closeLightbox();
-        }
-      });
-
-      fetch('/assets/data/gallery.json')
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          const items = data && Array.isArray(data.images) ? data.images : (data && Array.isArray(data.photos) ? data.photos : []);
-          if (!items.length) return;
-
-          const firstUrl = items[0] && (items[0].url || items[0].cloudinary_url);
-          if (heroPhoto && firstUrl) {
-            heroPhoto.src = firstUrl;
-          }
-
-          if (galleryGrid) {
-            const previewItems = items.slice(0, 3);
-            galleryGrid.textContent = '';
-            previewItems.forEach(function (item, idx) {
-              const imgUrl = item && (item.url || item.cloudinary_url);
-              if (!imgUrl) return;
-              const caption = cleanCaption(item.caption || item.title, idx);
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'campus-card';
-              btn.setAttribute('data-src', imgUrl);
-              btn.setAttribute('data-caption', caption);
-
-              const img = document.createElement('img');
-              img.src = imgUrl;
-              img.alt = caption;
-              img.loading = 'lazy';
-
-              const span = document.createElement('span');
-              span.className = 'campus-card-caption';
-              span.textContent = caption;
-
-              btn.appendChild(img);
-              btn.appendChild(span);
-              galleryGrid.appendChild(btn);
-            });
-          }
-        })
-        .catch(function () {});
-    })();
-  </script>
 </body>
 </html>

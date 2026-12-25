@@ -16,6 +16,7 @@ const STUDENT_PROTECTED_PREFIXES = [
   '/student/quiz-code/',
   '/student/store/',
   '/student/testimonial/',
+  '/lesson-notes/',
   '/quiz.html',
   '/quiz-code.html'
 ];

@@ -681,7 +681,12 @@
         msg.textContent = '';
 
         try {
-          const res = await fetch(`/api/student-login?student_id=${encodeURIComponent(studentId)}&pin=${encodeURIComponent(pin)}`);
+          const res = await fetch('/api/student-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ student_id: studentId, pin })
+          });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Login failed. Please verify your Student ID and PIN.');
 
@@ -701,6 +706,16 @@
 
           loginData.profile_setup_skipped = localStorage.getItem(dismissKey(studentId)) === '1';
           localStorage.setItem(KEY, JSON.stringify(loginData));
+
+          const params = new URLSearchParams(window.location.search);
+          const nextPath = params.get('next') || '';
+          const safeNext = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '';
+
+          if (safeNext) {
+            setMsg(msg, 'Session verified! Opening requested page…', false);
+            window.location.replace(safeNext);
+            return;
+          }
 
           if (data.profile_pic_url || data.has_profile_pic || loginData.profile_setup_skipped) {
             setMsg(msg, 'Authentication successful! Loading workspace…', false);
