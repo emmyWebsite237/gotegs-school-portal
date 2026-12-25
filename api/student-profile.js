@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'crypto';
+import { confirmStudentSession } from './student-session.js';
 
 const BUCKET = 'student-profile-pics';
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -45,10 +46,19 @@ export default async function handler(req,res){
     if(!['GET','POST','DELETE'].includes(req.method))return res.status(405).json({error:'Method not allowed.'});
     const supabase=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY);
 
+    const sessionStudent = await confirmStudentSession(req);
+
     if(req.method==='GET'){
-      const {student_id,pin,section}=req.query||{};
-      if(!student_id||!pin)return res.status(400).json({error:'Student ID and PIN are required.'});
-      const student=await findStudent(supabase,clean(student_id,80),String(pin),tableFor(section));
+      let student = null;
+      if (sessionStudent) {
+        const q = await supabase.from(sessionStudent.section).select('id,student_id,profile_pic_path').eq('student_id', sessionStudent.student_id).maybeSingle();
+        if (!q.error && q.data) student = { ...q.data, section: sessionStudent.section };
+      }
+      if (!student) {
+        const {student_id,pin,section}=req.query||{};
+        if(!student_id||!pin)return res.status(401).json({error:'Student session or ID/PIN required.'});
+        student=await findStudent(supabase,clean(student_id,80),String(pin),tableFor(section));
+      }
       if(!student)return res.status(404).json({error:'Student ID or PIN not recognized.'});
       const url=await signedUrl(supabase,student.profile_pic_path);
       return res.status(200).json({has_profile_pic:!!student.profile_pic_path,profile_pic_url:url,section:student.section});
@@ -57,10 +67,18 @@ export default async function handler(req,res){
     let input=req.body;
     if(typeof input==='string'){try{input=JSON.parse(input);}catch{input={};}}
     input=input||{};
-    const studentId=clean(input.student_id,80),pin=String(input.pin||''),section=tableFor(input.section);
-    if(!studentId||!pin)return res.status(400).json({error:'Student ID and PIN are required.'});
-    if(!section)return res.status(400).json({error:'Invalid student section.'});
-    const student=await findStudent(supabase,studentId,pin,section);
+    let student = null;
+    if (sessionStudent) {
+      const q = await supabase.from(sessionStudent.section).select('id,student_id,profile_pic_path').eq('student_id', sessionStudent.student_id).maybeSingle();
+      if (!q.error && q.data) student = { ...q.data, section: sessionStudent.section };
+    }
+    const studentId=clean(input.student_id || sessionStudent?.student_id || '',80);
+    if (!student) {
+      const pin=String(input.pin||''),section=tableFor(input.section);
+      if(!studentId||!pin)return res.status(401).json({error:'Please sign in again to update your profile photo.'});
+      if(!section)return res.status(400).json({error:'Invalid student section.'});
+      student=await findStudent(supabase,studentId,pin,section);
+    }
     if(!student)return res.status(404).json({error:'Student ID or PIN not recognized.'});
 
     if(req.method==='DELETE'){

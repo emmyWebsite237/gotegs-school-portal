@@ -666,6 +666,11 @@
         }
       });
 
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('reason') === 'login_required') {
+        setMsg(msg, 'Sign in with your Student ID and PIN to access that protected lesson note.', true);
+      }
+
       form.addEventListener('submit', async e => {
         e.preventDefault();
         const studentId = $('studentId').value.trim();

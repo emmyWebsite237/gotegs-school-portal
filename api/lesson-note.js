@@ -45,15 +45,20 @@ function resolveNoteFile(relPath) {
 }
 
 function injectTopicReader(html, relPath) {
-  // Only inject the separated single-topic reader on subject lesson note pages (not term index listings)
-  if (!html.includes('note-week-section') && !html.includes('id="noteDocument"')) {
-    return html;
+  const fontsAndCss = `\n  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />\n  <link rel="stylesheet" href="/assets/css/gotegs-topic-reader.css" />\n`;
+  // Subject note page -> inject full Topic Hub + Single-Topic Reader
+  if (html.includes('note-week-section') || html.includes('id="noteDocument"')) {
+    const bodyInject = `\n  <script src="/assets/js/gotegs-topic-reader.js" data-note-key="${relPath}" defer></script>\n`;
+    let out = html.includes('</head>') ? html.replace('</head>', fontsAndCss + '</head>') : fontsAndCss + html;
+    out = out.includes('</body>') ? out.replace('</body>', bodyInject + '</body>') : out + bodyInject;
+    return out;
   }
-  const headInject = `\n  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />\n  <link rel="stylesheet" href="/assets/css/gotegs-topic-reader.css" />\n`;
-  const bodyInject = `\n  <script src="/assets/js/gotegs-topic-reader.js" data-note-key="${relPath}" defer></script>\n`;
-  let out = html.includes('</head>') ? html.replace('</head>', headInject + '</head>') : headInject + html;
-  out = out.includes('</body>') ? out.replace('</body>', bodyInject + '</body>') : out + bodyInject;
-  return out;
+  // Term listing page -> apply matching warm ivory-paper & forest-green style
+  if (html.includes('notes-table')) {
+    const termStyle = `\n  <style>body{background:#f7f4ee!important;color:#17201c!important;font-family:'Inter',system-ui,sans-serif!important}.page-container{max-width:980px;margin:2rem auto;padding:2rem;background:#fff;border:1px solid #dfd9cc;border-radius:16px;box-shadow:0 8px 24px rgba(20,40,28,.04)}.page-container h1{font-family:'Newsreader',Georgia,serif;color:#14532d;margin:.4rem 0 .6rem}.notes-table{width:100%;border-collapse:collapse;margin-top:1.25rem}.notes-table th{background:#ebf4ee;color:#14532d;text-align:left;padding:.8rem 1rem;border-bottom:2px solid #cce0d4;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}.notes-table td{padding:.85rem 1rem;border-bottom:1px solid #ece7dc}.btn-note-view{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:8px;background:#14532d;color:#fff!important;text-decoration:none;font-size:.84rem;font-weight:600}.btn-note-view:hover{background:#1d6b3c}</style>\n`;
+    return html.includes('</head>') ? html.replace('</head>', fontsAndCss + termStyle + '</head>') : fontsAndCss + termStyle + html;
+  }
+  return html;
 }
 
 export default async function handler(req, res) {
@@ -72,6 +77,9 @@ export default async function handler(req, res) {
   const isAdmin = !student && verifyAdminCookie(req);
 
   if (!student && !isAdmin) {
+    if (req.method === 'HEAD') {
+      return res.status(401).end();
+    }
     const wantsJson = String(req.headers?.accept || '').includes('application/json');
     if (wantsJson) {
       return res.status(401).json({ error: 'Authentication required to view lesson notes.' });
@@ -82,7 +90,11 @@ export default async function handler(req, res) {
 
   const filePath = resolveNoteFile(relPath);
   if (!filePath) {
-    return res.status(404).send('Lesson note not found.');
+    return req.method === 'HEAD' ? res.status(404).end() : res.status(404).send('Lesson note not found.');
+  }
+
+  if (req.method === 'HEAD') {
+    return res.status(200).end();
   }
 
   let html = fs.readFileSync(filePath, 'utf8');

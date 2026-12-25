@@ -21,11 +21,11 @@
     </div>
 
     <!-- Student Welcome Hero -->
-    <section class="portal-hero" aria-labelledby="dashboardHeading">
-      <div class="portal-hero-copy">
+    <section class="portal-hero" aria-labelledby="dashboardHeading" style="display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
+      <div class="portal-hero-copy" style="flex:1;min-width:260px;">
         <div class="portal-kicker">Academic Portal Active</div>
         <h1 id="dashboardHeading">Welcome back, <span id="dashName">Student</span> 👋</h1>
-        <p>Everything personal to your Go-Tegs academic profile is organized here. Check your verified term results, download class notes, or challenge yourself with CBT practice quizzes.</p>
+        <p>Everything personal to your Go-Tegs academic profile is organized here. Check your verified term results, study topic-by-topic lesson notes, or practice with encoded GitHub quizzes.</p>
         
         <div class="portal-identity-row">
           <div class="portal-identity-chip">
@@ -39,6 +39,9 @@
           </div>
         </div>
       </div>
+      <a href="/student/profile.html" title="Update profile picture" style="position:relative;flex-shrink:0;width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.85);background:#0f172a;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.22);">
+        <img id="dashAvatar" src="/assets/img/logo.png" data-portal-profile-image alt="Student portrait" style="width:100%;height:100%;object-fit:cover;" />
+      </a>
     </section>
 
     <!-- Core Academic Modules -->

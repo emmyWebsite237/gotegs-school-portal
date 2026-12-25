@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/lesson-note.js": {
+      "includeFiles": "protected-notes/**"
+    },
+    "api/vault-quiz.js": {
+      "includeFiles": "quizzes-vault/**"
+    }
+  },
   "redirects": [
     {
       "source": "/admin-updates",

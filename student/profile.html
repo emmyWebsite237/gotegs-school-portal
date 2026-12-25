@@ -7,162 +7,209 @@
   <link rel="icon" type="image/png" href="/assets/img/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css" />
   <link rel="stylesheet" href="/assets/css/portal.css" />
   <style>
     .profile-layout {
       margin-left: var(--portal-rail-width);
-      padding: 2.25rem 3rem 4rem;
+      padding: 2.25rem 2.5rem 4rem;
       min-height: 100vh;
       box-sizing: border-box;
-      max-width: 1100px;
+      max-width: 1040px;
     }
     .profile-header-card {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 1.5rem;
-      padding: 2rem 2.5rem;
+      padding: 2rem 2.25rem;
       border-radius: 20px;
-      background: #ffffff;
-      border: 1px solid var(--portal-border);
-      box-shadow: var(--portal-shadow-sm);
+      background: linear-gradient(135deg, #14532d 0%, #1d6b3c 65%, #0f3f22 100%);
+      color: #ffffff;
+      box-shadow: 0 18px 42px rgba(20, 83, 45, 0.22);
       margin-bottom: 1.75rem;
     }
-    .profile-avatar-xl {
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      border: 3px solid #3b82f6;
-      background: #0f172a;
-      overflow: hidden;
+    .avatar-trigger {
+      position: relative;
       flex-shrink: 0;
+      width: 96px;
+      height: 96px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    .profile-avatar-xl {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      background: #0f3f22;
+      overflow: hidden;
       display: grid;
       place-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease;
+    }
+    .avatar-trigger:hover .profile-avatar-xl {
+      transform: scale(1.03);
     }
     .profile-avatar-xl img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .profile-avatar-xl .profile-initials-xl {
+    .profile-initials-xl {
       display: none;
-      font-family: var(--font-heading);
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: #93c5fd;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ecfdf5;
     }
     .profile-avatar-xl.show-initials img { display: none; }
     .profile-avatar-xl.show-initials .profile-initials-xl { display: grid; }
+    .avatar-camera-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f59e0b;
+      color: #17201c;
+      border: 2.5px solid #14532d;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .photo-menu {
+      position: absolute;
+      top: 126px;
+      left: 34px;
+      z-index: 40;
+      min-width: 215px;
+      background: #ffffff;
+      border: 1px solid #dfd9cc;
+      border-radius: 14px;
+      padding: 0.45rem;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+      display: none;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .photo-menu.open { display: flex; }
+    .photo-menu button {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #17201c;
+      cursor: pointer;
+    }
+    .photo-menu button:hover { background: #ebf4ee; color: #14532d; }
+    .photo-menu button.danger { color: #b91c1c; }
+    .photo-menu button.danger:hover { background: #fef2f2; }
+
     .profile-header-info h1 {
-      font-family: var(--font-heading);
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--portal-text-main);
-      margin-bottom: 0.25rem;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 0.2rem;
     }
     .profile-header-info p {
-      font-size: 0.95rem;
-      color: var(--portal-text-muted);
+      font-size: 0.94rem;
+      color: #d1fae5;
+      margin: 0 0 0.55rem;
+    }
+    .profile-hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fef3c7;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
     .profile-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1.5rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
     }
     .info-card {
       background: #ffffff;
-      border: 1px solid var(--portal-border);
-      border-radius: 18px;
+      border: 1px solid #dfd9cc;
+      border-radius: 16px;
       padding: 1.5rem 1.75rem;
-      box-shadow: var(--portal-shadow-sm);
+      box-shadow: 0 6px 20px rgba(20, 40, 28, 0.04);
     }
     .info-card h2 {
-      font-family: var(--font-heading);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--portal-primary);
-      margin-bottom: 1rem;
+      color: #14532d;
+      margin: 0 0 1rem;
       padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--portal-border);
+      border-bottom: 1px solid #ebe6da;
     }
     .info-row {
       display: flex;
       justify-content: space-between;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 0.72rem 0;
+      border-bottom: 1px solid #f4f1ea;
       font-size: 0.9rem;
     }
     .info-row:last-child { border-bottom: none; }
-    .info-label { color: var(--portal-text-muted); font-weight: 500; }
-    .info-val { color: var(--portal-text-main); font-weight: 700; }
+    .info-label { color: #55645c; font-weight: 500; }
+    .info-val { color: #17201c; font-weight: 700; }
     .photo-card {
-      background: #ffffff;
-      border: 1px solid var(--portal-border);
-      border-radius: 18px;
-      padding: 1.5rem 1.75rem;
-      box-shadow: var(--portal-shadow-sm);
-    }
-    .photo-card h2 {
-      font-family: var(--font-heading);
-      font-size: 0.82rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--portal-primary);
-      margin-bottom: 0.75rem;
+      background: #f7f4ee;
+      border: 1px dashed #c8c0af;
+      border-radius: 16px;
+      padding: 1.35rem 1.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
     .photo-card p {
+      margin: 0;
       font-size: 0.88rem;
-      color: var(--portal-text-muted);
-      margin-bottom: 1.25rem;
-    }
-    .photo-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-    }
-    .photo-actions input[type="file"] {
-      font-size: 0.85rem;
-      padding: 0.5rem 0.75rem;
-      border: 1px solid var(--portal-border);
-      border-radius: 10px;
-      background: #f8fafc;
+      color: #55645c;
     }
     .btn-action {
-      padding: 0.65rem 1.25rem;
+      padding: 0.65rem 1.15rem;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      border: none;
-      transition: all 0.2s ease;
+      border: 0;
     }
-    .btn-action--primary {
-      background: var(--portal-primary);
-      color: #ffffff;
-    }
-    .btn-action--primary:hover { background: var(--portal-primary-hover); }
-    .btn-action--secondary {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid var(--portal-border);
-    }
-    .btn-action--secondary:hover { background: #e2e8f0; }
+    .btn-action--primary { background: #14532d; color: #fff; }
+    .btn-action--primary:hover { background: #1d6b3c; }
+    .btn-action--secondary { background: #fff; color: #991b1b; border: 1px solid #fecaca; }
     .status-msg {
       min-height: 1.25rem;
-      margin-top: 0.75rem;
-      font-size: 0.85rem;
+      margin-top: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 700;
     }
     @media (max-width: 960px) {
-      .profile-layout { margin-left: 0; padding: 1.5rem 1rem 3rem; }
+      .profile-layout { margin-left: 0; padding: 1.25rem 1rem 3rem; }
       .profile-grid { grid-template-columns: 1fr; }
-      .profile-header-card { flex-direction: column; text-align: center; padding: 1.5rem; }
+      .profile-header-card { flex-direction: column; text-align: center; padding: 1.6rem 1.25rem; }
+      .photo-menu { left: 50%; transform: translateX(-50%); top: 132px; }
     }
   </style>
 </head>
@@ -171,15 +218,32 @@
 
   <main class="profile-layout">
     <div class="profile-header-card">
-      <div class="profile-avatar-xl" id="avatarWrap">
-        <img id="profileImage" src="/assets/img/logo.png" alt="Student photo"/>
-        <span class="profile-initials-xl" id="profileInitials" aria-hidden="true">GT</span>
+      <button type="button" class="avatar-trigger" id="avatarTrigger" title="Tap to change or remove profile picture" aria-label="Manage profile picture">
+        <div class="profile-avatar-xl" id="avatarWrap">
+          <img id="profileImage" src="/assets/img/logo.png" alt="Student photo"/>
+          <span class="profile-initials-xl" id="profileInitials" aria-hidden="true">GT</span>
+        </div>
+        <span class="avatar-camera-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </span>
+      </button>
+
+      <div class="photo-menu" id="photoMenu" role="menu">
+        <button type="button" id="menuUploadBtn">📷 Upload &amp; Crop Photo</button>
+        <button type="button" class="danger" id="menuRemoveBtn">🗑 Remove Photo</button>
+        <button type="button" id="menuCancelBtn">Cancel</button>
       </div>
+
+      <input id="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+
       <div class="profile-header-info">
         <h1 id="profileName">Student Name</h1>
         <p id="profileSubtitle">Verified Go-Tegs Portal Identity</p>
+        <span class="profile-hint-pill">Tap your photo to crop &amp; update</span>
       </div>
     </div>
+
+    <div id="photoMsg" class="status-msg" role="status" aria-live="polite"></div>
 
     <div class="profile-grid">
       <section class="info-card">
@@ -216,14 +280,11 @@
     </div>
 
     <section class="photo-card">
-      <h2>Profile Photo Management</h2>
-      <p id="photoCopy">Your photo appears across the student portal dashboard and official result slips.</p>
-      <div class="photo-actions">
-        <input id="profilePicture" type="file" accept="image/jpeg,image/png,image/webp"/>
-        <button class="btn-action btn-action--primary" id="uploadPicture" type="button">Save Picture</button>
-        <button class="btn-action btn-action--secondary" id="removePicture" type="button">Remove Picture</button>
+      <p id="photoCopy">Your cropped square portrait appears on your dashboard, portal sidebar, and result slips.</p>
+      <div style="display:flex;gap:.65rem;flex-wrap:wrap;">
+        <button class="btn-action btn-action--primary" id="quickUploadBtn" type="button">Change Photo</button>
+        <button class="btn-action btn-action--secondary" id="removePicture" type="button">Remove</button>
       </div>
-      <div class="status-msg" id="photoMsg" role="status" aria-live="polite"></div>
     </section>
   </main>
 
@@ -232,12 +293,11 @@
   <script>
     (function(){
       const KEY = 'gotegs_student_session';
-      const dismissKey = id => `gotegs_profile_setup_dismissed:${String(id||'').toUpperCase()}`;
       const raw = localStorage.getItem(KEY);
       if(!raw) { window.location.replace('/student/index.html'); return; }
       let s;
       try { s = JSON.parse(raw); } catch { return; }
-      
+
       const $ = id => document.getElementById(id);
       const name = String(s.full_name || 'Student');
       const initials = name.split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase() || 'GT';
@@ -252,30 +312,88 @@
       $('profileSection').textContent = s.section === 'jss_students' ? 'Junior Arm (JSS)' : s.section === 'sss_students' ? 'Senior Arm (SSS)' : (s.section || '—');
       $('profileInitials').textContent = initials;
 
-      const img = $('profileImage'), wrap = $('avatarWrap'), input = $('profilePicture');
-      const upload = $('uploadPicture'), remove = $('removePicture'), msg = $('photoMsg'), copy = $('photoCopy');
+      const img = $('profileImage');
+      const wrap = $('avatarWrap');
+      const input = $('profilePicture');
+      const removeBtn = $('removePicture');
+      const menu = $('photoMenu');
+      const menuRemove = $('menuRemoveBtn');
+      const msg = $('photoMsg');
+      const copy = $('photoCopy');
+
+      const syncAllPortalAvatars = () => {
+        document.querySelectorAll('[data-portal-profile-image]').forEach(el => {
+          el.src = s.profile_pic_url || '/assets/img/logo.png';
+        });
+      };
 
       const paint = () => {
         const photo = !!s.profile_pic_url;
         img.src = photo ? s.profile_pic_url : '/assets/img/logo.png';
         wrap.classList.toggle('show-initials', !!s.profile_pic_removed && !photo);
-        remove.style.display = photo ? 'inline-flex' : 'none';
-        copy.textContent = photo ? 'Your profile photo is saved and active.' : 'No photo uploaded. You can choose a JPEG or PNG image to personalize your account.';
+        removeBtn.style.display = photo ? 'inline-flex' : 'none';
+        menuRemove.style.display = photo ? 'block' : 'none';
+        copy.textContent = photo
+          ? 'Your profile photo is active across the dashboard and official result slips.'
+          : 'No photo uploaded yet. Tap your avatar to pick, crop, and save a JPG, PNG, or WebP picture.';
+        syncAllPortalAvatars();
       };
       paint();
 
       const setMsg = (t, isErr) => {
         msg.textContent = t;
-        msg.style.color = isErr ? '#ef4444' : '#10b981';
+        msg.style.color = isErr ? '#b91c1c' : '#14532d';
       };
 
-      let pendingCroppedDataUrl = null;
+      const closeMenu = () => menu.classList.remove('open');
+      $('avatarTrigger').addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target) && e.target.id !== 'avatarTrigger') closeMenu();
+      });
+      $('menuCancelBtn').addEventListener('click', closeMenu);
+      $('menuUploadBtn').addEventListener('click', () => { closeMenu(); input.click(); });
+      $('quickUploadBtn').addEventListener('click', () => input.click());
+
+      async function uploadCroppedDataUrl(dataUrl) {
+        setMsg('Uploading your new portrait…', false);
+        try {
+          const base64 = String(dataUrl).split(',').pop();
+          const res = await fetch('/api/student-profile', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              student_id: s.student_id,
+              pin: s.pin,
+              section: s.section,
+              file_name: 'profile.jpg',
+              mime_type: 'image/jpeg',
+              data: base64
+            })
+          });
+          const d = await res.json().catch(()=>({}));
+          if(!res.ok) throw new Error(d.error || 'Failed to save photo.');
+          s.profile_pic_url = d.profile_pic_url || dataUrl;
+          s.profile_pic_removed = false;
+          s.lastActivity = Date.now();
+          localStorage.setItem(KEY, JSON.stringify(s));
+          setMsg('Profile picture updated everywhere!', false);
+          paint();
+        } catch(err) {
+          setMsg(err.message || 'Upload failed.', true);
+        } finally {
+          input.value = '';
+        }
+      }
 
       input.addEventListener('change', () => {
         const f = input.files?.[0];
         if (!f) return;
         if (!/^image\/(jpeg|png|webp)$/i.test(f.type)) {
-          setMsg('Please choose a JPG, PNG, or WebP image.', true);
+          setMsg('Please select a JPG, PNG, or WebP image.', true);
           input.value = '';
           return;
         }
@@ -285,79 +403,26 @@
             window.GoTegsImageCropper.open(
               String(reader.result),
               (croppedUrl) => {
-                pendingCroppedDataUrl = croppedUrl;
                 img.src = croppedUrl;
                 wrap.classList.remove('show-initials');
-                setMsg('Crop applied! Click "Save Picture" to upload.', false);
+                uploadCroppedDataUrl(croppedUrl);
               },
-              () => {
-                input.value = '';
-              }
+              () => { input.value = ''; }
             );
           } else {
-            pendingCroppedDataUrl = String(reader.result);
-            img.src = pendingCroppedDataUrl;
+            uploadCroppedDataUrl(String(reader.result));
           }
         };
         reader.readAsDataURL(f);
       });
 
-      upload.addEventListener('click', async () => {
-        const f = input.files?.[0];
-        if (!pendingCroppedDataUrl && !f) { setMsg('Please select an image file first.', true); return; }
-        if (!pendingCroppedDataUrl && f.size > 2 * 1024 * 1024) { setMsg('The file must be less than 2 MB.', true); return; }
-
-        upload.disabled = true; remove.disabled = true; upload.textContent = 'Uploading…';
-        try {
-          let data;
-          let mimeType = 'image/jpeg';
-          let fileName = 'profile.jpg';
-          if (pendingCroppedDataUrl) {
-            data = pendingCroppedDataUrl.split(',').pop();
-          } else {
-            mimeType = f.type;
-            fileName = f.name;
-            data = await new Promise((resolve, reject) => {
-              const r = new FileReader();
-              r.onload = () => resolve(String(r.result).split(',').pop());
-              r.onerror = () => reject(new Error('Could not read image file.'));
-              r.readAsDataURL(f);
-            });
-          }
-          const res = await fetch('/api/student-profile', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ student_id: s.student_id, pin: s.pin, section: s.section, file_name: fileName, mime_type: mimeType, data })
-          });
-          const d = await res.json().catch(()=>({}));
-          if(!res.ok) throw new Error(d.error || 'Failed to update photo.');
-          s.profile_pic_url = d.profile_pic_url || null;
-          s.profile_pic_removed = false;
-          s.lastActivity = Date.now();
-          pendingCroppedDataUrl = null;
-          localStorage.setItem(KEY, JSON.stringify(s));
-          setMsg('Profile photo updated successfully!', false);
-          input.value = '';
-          paint();
-        } catch(err) {
-          setMsg(err.message || 'Upload failed.', true);
-        } finally {
-          upload.disabled = false; remove.disabled = false; upload.textContent = 'Save Picture';
-        }
-      });
-
-      remove.addEventListener('click', async () => {
-        if(!s.profile_pic_url) {
-          s.profile_pic_removed = true;
-          localStorage.setItem(KEY, JSON.stringify(s));
-          paint();
-          return;
-        }
-        remove.disabled = true; upload.disabled = true;
+      async function doRemove() {
+        closeMenu();
         setMsg('Removing photo…', false);
         try {
-          const res = await fetch('/api/student-profile?student_id=' + encodeURIComponent(s.student_id) + '&pin=' + encodeURIComponent(s.pin), {
+          const res = await fetch('/api/student-profile', {
             method: 'DELETE',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ student_id: s.student_id, pin: s.pin, section: s.section })
           });
@@ -367,14 +432,14 @@
           s.profile_pic_removed = true;
           s.lastActivity = Date.now();
           localStorage.setItem(KEY, JSON.stringify(s));
-          setMsg('Photo removed.', false);
+          setMsg('Profile photo removed.', false);
           paint();
         } catch(err) {
           setMsg(err.message || 'Could not remove photo.', true);
-        } finally {
-          remove.disabled = false; upload.disabled = false;
         }
-      });
+      }
+      removeBtn.addEventListener('click', doRemove);
+      menuRemove.addEventListener('click', doRemove);
     })();
   </script>
 </body>

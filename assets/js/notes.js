@@ -40,9 +40,22 @@
     return `/lesson-notes/${sectionForClass(className)}/${classFolder(className)}/${termFolder(term)}/${slugify(subject)}.html`;
   }
 
+  let catalogPromise = null;
+  function loadCatalog() {
+    if (!catalogPromise) {
+      catalogPromise = fetch('/assets/data/notes-catalog.json', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : { paths: [] }))
+        .then(d => new Set(Array.isArray(d?.paths) ? d.paths : []))
+        .catch(() => new Set());
+    }
+    return catalogPromise;
+  }
+
   async function pageExists(url) {
+    const catalog = await loadCatalog();
+    if (catalog.size > 0) return catalog.has(url);
     try {
-      const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      const response = await fetch(url, { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' });
       return response.ok;
     } catch (error) {
       console.warn('Could not check lesson-note page:', error);

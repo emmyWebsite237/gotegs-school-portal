@@ -272,7 +272,8 @@ function initStudentPortalShell(){
   });
 
   document.querySelectorAll('#portalLogout,#portalLogoutMobile').forEach(button => {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
+      try { await fetch('/api/student-session', { method: 'POST', credentials: 'same-origin' }); } catch {}
       localStorage.removeItem(STUDENT_SESSION_KEY);
       sessionStorage.removeItem('gotegs_result_data');
       window.location.replace('/student/index.html');

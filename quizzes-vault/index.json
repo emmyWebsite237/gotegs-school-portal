@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sss1-term2-agricultural-science",
+    "title": "Agricultural Science \u2014 Term 2 Mastery Quiz",
+    "subject": "Agricultural Science",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 30,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-biology",
+    "title": "Biology \u2014 Term 2 Mastery Quiz",
+    "subject": "Biology",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 30,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-chemistry",
+    "title": "Chemistry \u2014 Term 2 Mastery Quiz",
+    "subject": "Chemistry",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 35,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-civic-education",
+    "title": "Civic Education \u2014 Term 2 Mastery Quiz",
+    "subject": "Civic Education",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 25,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-commerce",
+    "title": "Commerce \u2014 Term 2 Mastery Quiz",
+    "subject": "Commerce",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 25,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-data-processing",
+    "title": "Data Processing \u2014 Term 2 Mastery Quiz",
+    "subject": "Data Processing",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 25,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-english-language",
+    "title": "English Language \u2014 Term 2 Mastery Quiz",
+    "subject": "English Language",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 30,
+    "encoding": "GTQV1"
+  },
+  {
+    "id": "sss1-term2-physics",
+    "title": "Physics \u2014 Term 2 Mastery Quiz",
+    "subject": "Physics",
+    "class": "SSS1",
+    "term": "Term 2",
+    "questionCount": 30,
+    "timeLimitMinutes": 35,
+    "encoding": "GTQV1"
+  }
+]

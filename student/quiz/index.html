@@ -738,6 +738,7 @@
           <h2 style="font-family: var(--font-display); font-weight: 900; font-size: 1.75rem; color: #0f172a; margin: 0;">Test Complete!</h2>
           <div id="score"></div>
           <p id="resultMsg"></p>
+          <div id="reviewWrap" style="text-align:left;max-width:760px;margin:1.5rem auto 1.25rem;display:flex;flex-direction:column;gap:.75rem;"></div>
           <button class="btn" id="backToLibrary">Back to Quiz Library</button>
         </div>
       </div>
@@ -800,32 +801,109 @@
   <script src="/assets/js/main.js"></script>
   <script>(()=>{
     const KEY='gotegs_student_session',raw=localStorage.getItem(KEY);let session;try{session=JSON.parse(raw||'null')}catch{session=null}if(!session?.student_id){location.href='/student/index.html';return;}
-    const $=id=>document.getElementById(id),escapeHtml=v=>String(v??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\\':'&#92;','"':'&quot;'}[c]));
+    const $=id=>document.getElementById(id),escapeHtml=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const LETTERS=['A','B','C','D'];
     let quizzes=[],selected=null,state=null,timer=null,submitting=false,timeUpTimer=null;
     const setStatus=(t,c)=>{const s=$('status');s.textContent=t;s.style.color=c||'#64748b'};
     function formatDuration(totalSeconds){const sec=Math.max(0,Math.round(Number(totalSeconds)||0)),m=Math.floor(sec/60),s=sec%60;return m?`${m}m ${String(s).padStart(2,'0')}s`:`${s}s`}
-    async function api(url){const r=await fetch(url,{cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not load quizzes.');return d}
-    function keyFor(q,i=0){return String(q?.id??q?.question_id??q?.order_index??i)}
-    async function load(){setStatus('Loading practice library…');try{const d=await api(`/api/quiz-code-fetch?library=1&student_id=${encodeURIComponent(session.student_id)}&class=${encodeURIComponent(session.class||'')}`);quizzes=d.quizzes||[];render();setStatus(`${quizzes.length} quiz${quizzes.length===1?'':'zes'} available.`,'#2563eb')}catch(e){setStatus(e.message,'#dc2626')}}
-    function render(){const query=($('search').value||'').trim().toLowerCase(),list=quizzes.filter(x=>!query||`${x.title||''} ${x.subject||''}`.toLowerCase().includes(query));$('quizGrid').innerHTML=list.length?list.map(x=>`<article class="lib-card" data-id="${escapeHtml(x.id)}"><span class="badge">${escapeHtml(x.subject||x.class_restriction||'Open')}</span><h3>${escapeHtml(x.title)}</h3><div class="lib-meta"><span>${x.question_count} questions</span><span>${x.time_limit_seconds!=null?formatDuration(x.time_limit_seconds):'No limit'}</span><span>${x.attempts_remaining==null?'Unlimited attempts':x.attempts_remaining+' left'}</span></div><div class="lib-action">Preview Quiz →</div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No quizzes match that search.</div>';$('clearSearch').disabled=!query;$('quizGrid').querySelectorAll('[data-id]').forEach(c=>c.addEventListener('click',()=>preview(c.dataset.id)))}
-    async function preview(id){try{const d=await api(`/api/quiz-code-fetch?quiz_id=${encodeURIComponent(id)}&student_id=${encodeURIComponent(session.student_id)}&class=${encodeURIComponent(session.class||'')}`);if(!d.questions?.length)throw new Error('This quiz has no questions yet.');selected=d;$('previewTitle').textContent=d.title;$('previewCopy').textContent='Review the details before you begin. Starting is a deliberate choice, followed by a three-second countdown.';$('previewQuestions').textContent=d.questions.length;$('previewTime').textContent=d.time_limit_seconds!=null?formatDuration(d.time_limit_seconds):'No limit';$('previewAttempts').textContent=d.attempts_remaining==null?'Unlimited':d.attempts_remaining;$('previewClass').textContent=d.class_restriction||'Open';$('previewBackdrop').classList.add('open')}catch(e){setStatus(e.message,'#dc2626')}}
+    async function api(url,opts={}){const r=await fetch(url,{cache:'no-store',credentials:'same-origin',...opts});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not load quizzes.');return d}
+    function keyFor(q,i=0){return String(q?.id??i)}
+    async function load(){
+      setStatus('Loading encoded GitHub practice vault…');
+      try{
+        const d=await api('/api/vault-quiz');
+        quizzes=(d.quizzes||[]).map(x=>({
+          id:x.id,
+          title:x.title,
+          subject:x.subject,
+          class_label:x.class||'ALL',
+          term:x.term||'',
+          question_count:x.questionCount||0,
+          time_limit_minutes:x.timeLimitMinutes||25
+        }));
+        render();
+        setStatus(`${quizzes.length} encoded practice quiz${quizzes.length===1?'':'zes'} ready (GitHub Vault • zero Supabase storage).`,'#14532d');
+      }catch(e){setStatus(e.message,'#dc2626')}
+    }
+    function render(){
+      const query=($('search').value||'').trim().toLowerCase();
+      const list=quizzes.filter(x=>!query||`${x.title||''} ${x.subject||''} ${x.term||''}`.toLowerCase().includes(query));
+      $('quizGrid').innerHTML=list.length?list.map(x=>`<article class="lib-card" data-id="${escapeHtml(x.id)}"><span class="badge">${escapeHtml(x.subject)} · ${escapeHtml(x.term||x.class_label)}</span><h3>${escapeHtml(x.title)}</h3><div class="lib-meta"><span>${x.question_count} questions</span><span>${x.time_limit_minutes} mins</span><span>Instant review</span></div><div class="lib-action">Preview Quiz →</div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No quizzes match that search.</div>';
+      $('clearSearch').disabled=!query;
+      $('quizGrid').querySelectorAll('[data-id]').forEach(c=>c.addEventListener('click',()=>preview(c.dataset.id)));
+    }
+    async function preview(id){
+      try{
+        const d=await api(`/api/vault-quiz?id=${encodeURIComponent(id)}`);
+        if(!d.questions?.length)throw new Error('This quiz has no questions yet.');
+        selected=d;
+        $('previewTitle').textContent=d.title;
+        $('previewCopy').textContent='This quiz is served straight from the encoded GitHub vault and graded securely on the server with instant answer explanations.';
+        $('previewQuestions').textContent=d.questions.length;
+        $('previewTime').textContent=`${d.timeLimitMinutes||25} mins`;
+        $('previewAttempts').textContent='Unlimited';
+        $('previewClass').textContent=`${d.class||'All'}${d.term?' · '+d.term:''}`;
+        $('previewBackdrop').classList.add('open');
+      }catch(e){setStatus(e.message,'#dc2626')}
+    }
     function closePreview(){$('previewBackdrop').classList.remove('open')}
     $('previewClose').addEventListener('click',closePreview);$('previewStart').addEventListener('click',()=>{closePreview();startCountdown()});
-    function startCountdown(){const ov=$('countdown'),num=$('countdownNumber');ov.style.display='grid';let n=3;num.textContent=n;const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);ov.style.display='none';openQuiz()}else num.textContent=n},900)}
-    function openQuiz(){state={...selected,index:0,answers:{}};$('quizGrid').style.display='none';document.querySelector('.library-tools').style.display='none';$('status').textContent='';$('quizWork').classList.add('open');renderQuestionNav();showQuestion();if(state.time_limit_seconds!=null)startTimer(Number(state.time_limit_seconds))}
+    function startCountdown(){const ov=$('countdown'),num=$('countdownNumber');ov.style.display='grid';let n=3;num.textContent=n;const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);ov.style.display='none';openQuiz()}else num.textContent=n},800)}
+    function openQuiz(){state={...selected,index:0,answers:{}};$('quizGrid').style.display='none';document.querySelector('.library-tools').style.display='none';$('status').textContent='';$('quizWork').classList.add('open');renderQuestionNav();showQuestion();startTimer(Number(state.timeLimitMinutes||25)*60)}
     function startTimer(sec){clearInterval(timer);let left=Math.max(0,sec);const tick=()=>{const m=Math.floor(left/60),s=left%60;$('timer').textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`;$('timer').classList.toggle('low',left<=30);if(left<=0){clearInterval(timer);showTimeUp();return;}left--};tick();timer=setInterval(tick,1000)}
     function renderQuestionNav(){const wrap=$('questionNav');wrap.innerHTML=state.questions.map((q,i)=>`<button type="button" class="question-nav-btn" data-index="${i}" aria-label="Go to question ${i+1}">${i+1}</button>`).join('');wrap.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{state.index=Number(b.dataset.index);showQuestion()}))}
     function refreshQuestionNav(){const wrap=$('questionNav');wrap.querySelectorAll('.question-nav-btn').forEach((b,i)=>{b.classList.toggle('is-active',i===state.index);b.classList.toggle('is-answered',state.answers[keyFor(state.questions[i],i)]!=null);b.setAttribute('aria-current',i===state.index?'step':'false')})}
-    function showQuestion(){const q=state.questions[state.index],key=keyFor(q,state.index);$('workTitle').textContent=state.title;$('question').textContent=`${state.index+1}. ${q.question}`;$('bar').style.width=((state.index+1)/state.questions.length*100)+'%';const current=state.answers[key];const opts=[['a',q.option_a],['b',q.option_b],['c',q.option_c],['d',q.option_d]].filter(([,v])=>v);$('options').innerHTML=opts.map(([k,v])=>`<button class="option ${current===k?'selected':''}" type="button" data-key="${k}" aria-pressed="${current===k}"><span class="key">${k.toUpperCase()}</span><span>${escapeHtml(v)}</span></button>`).join('');$('options').querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{state.answers[key]=b.dataset.key;$('options').querySelectorAll('.option').forEach(o=>{const sel=o.dataset.key===state.answers[key];o.classList.toggle('selected',sel);o.setAttribute('aria-pressed',String(sel))});refreshQuestionNav()}));$('prevBtn').disabled=state.index===0;$('nextBtn').textContent=state.index===state.questions.length-1?'Submit Test':'Next →';refreshQuestionNav();const active=document.querySelector('.question-nav-btn.is-active');active?.scrollIntoView({block:'nearest',inline:'center'})}
-    $('prevBtn').addEventListener('click',()=>{if(state?.index>0){state.index--;showQuestion()}});$('nextBtn').addEventListener('click',()=>{if(!state||submitting)return;if(state.index<state.questions.length-1){state.index++;showQuestion()}else requestSubmit(false)});
-    function requestSubmit(timeUp){if(submitting)return;if(timeUp){showTimeUp();return;}const answered=state.questions.filter((q,i)=>state.answers[keyFor(q,i)]!=null).length;$('submitConfirmText').textContent=`You have answered ${answered} of ${state.questions.length} questions. Your quiz will be marked after submission.`;$('submitConfirm').classList.add('open');$('submitConfirm').setAttribute('aria-hidden','false');$('confirmSubmit').focus()}
-    $('cancelSubmit').addEventListener('click',()=>{$('submitConfirm').classList.remove('open');$('submitConfirm').setAttribute('aria-hidden','true')});$('confirmSubmit').addEventListener('click',()=>{closeConfirm();submitQuiz(false)});
-    function closeConfirm(){['submitConfirm'].forEach(id=>{$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true')})}
+    function showQuestion(){
+      const q=state.questions[state.index],key=keyFor(q,state.index);
+      $('workTitle').textContent=state.title;
+      $('question').textContent=`${state.index+1}. ${q.question}`;
+      $('bar').style.width=((state.index+1)/state.questions.length*100)+'%';
+      const current=state.answers[key];
+      const opts=(q.options||[]).map((v,idx)=>[idx,v]);
+      $('options').innerHTML=opts.map(([idx,v])=>`<button class="option ${current===idx?'selected':''}" type="button" data-idx="${idx}" aria-pressed="${current===idx}"><span class="key">${LETTERS[idx]||idx}</span><span>${escapeHtml(v)}</span></button>`).join('');
+      $('options').querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{state.answers[key]=Number(b.dataset.idx);$('options').querySelectorAll('.option').forEach(o=>{const sel=Number(o.dataset.idx)===state.answers[key];o.classList.toggle('selected',sel);o.setAttribute('aria-pressed',String(sel))});refreshQuestionNav()}));
+      $('prevBtn').disabled=state.index===0;
+      $('nextBtn').textContent=state.index===state.questions.length-1?'Submit Test':'Next →';
+      refreshQuestionNav();
+      document.querySelector('.question-nav-btn.is-active')?.scrollIntoView({block:'nearest',inline:'center'});
+    }
+    $('prevBtn').addEventListener('click',()=>{if(state?.index>0){state.index--;showQuestion()}});
+    $('nextBtn').addEventListener('click',()=>{if(!state||submitting)return;if(state.index<state.questions.length-1){state.index++;showQuestion()}else requestSubmit(false)});
+    function requestSubmit(timeUp){if(submitting)return;if(timeUp){showTimeUp();return;}const answered=state.questions.filter((q,i)=>state.answers[keyFor(q,i)]!=null).length;$('submitConfirmText').textContent=`You have answered ${answered} of ${state.questions.length} questions. Your quiz will be marked immediately.`;$('submitConfirm').classList.add('open');$('submitConfirm').setAttribute('aria-hidden','false');$('confirmSubmit').focus()}
+    $('cancelSubmit').addEventListener('click',closeConfirm);
+    $('confirmSubmit').addEventListener('click',()=>{closeConfirm();submitQuiz(false)});
+    function closeConfirm(){$('submitConfirm').classList.remove('open');$('submitConfirm').setAttribute('aria-hidden','true')}
     function showTimeUp(){if(submitting||timeUpTimer)return;$('timeUp').classList.add('open');$('timeUp').setAttribute('aria-hidden','false');$('nextBtn').disabled=true;$('prevBtn').disabled=true;let left=3;$('timeUpCountdown').textContent=left;timeUpTimer=setInterval(()=>{left--;if(left<=0){clearInterval(timeUpTimer);timeUpTimer=null;closeTimeUp();submitQuiz(true)}else $('timeUpCountdown').textContent=left},1000)}
     function closeTimeUp(){$('timeUp').classList.remove('open');$('timeUp').setAttribute('aria-hidden','true')}
     $('submitNow').addEventListener('click',()=>{if(timeUpTimer){clearInterval(timeUpTimer);timeUpTimer=null}closeTimeUp();submitQuiz(true)});
-    async function submitQuiz(fromTimeout=false){if(submitting)return;submitting=true;clearInterval(timer);$('nextBtn').disabled=true;closeConfirm();closeTimeUp();$('questionArea').style.display='none';$('delay').style.display='block';const answers=state.questions.map((q,i)=>({question_id:q.id,selected:state.answers[keyFor(q,i)]||null}));try{const r=await fetch('/api/quiz-code-submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quiz_id:state.quiz_id,student_id:session.student_id,answers})});const d=await r.json().catch(()=>({}));await new Promise(r=>setTimeout(r,5000));$('delay').style.display='none';$('result').style.display='block';$('score').textContent=r.ok?`${d.score} / ${d.total}`:'—';$('resultMsg').textContent=r.ok?(d.total?Math.round(d.score/d.total*100)+'% correct':'Test submitted.'):(d.error||'Could not submit test.');if(fromTimeout&&r.ok)$('resultMsg').textContent+=' Time expired; this attempt was submitted automatically.'}catch(e){await new Promise(r=>setTimeout(r,5000));$('delay').style.display='none';$('result').style.display='block';$('score').textContent='—';$('resultMsg').textContent='Connection error: '+e.message}}
-    $('backToLibrary').addEventListener('click',()=>location.reload());$('search').addEventListener('input',render);$('clearSearch').addEventListener('click',()=>{$('search').value='';render();$('search').focus()});$('search').addEventListener('keydown',e=>{if(e.key==='Escape'){$('search').value='';render()}});$('randomBtn').addEventListener('click',()=>{if(quizzes.length)preview(quizzes[Math.floor(Math.random()*quizzes.length)].id)});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePreview();closeConfirm()}});load();
+    async function submitQuiz(fromTimeout=false){
+      if(submitting)return;submitting=true;clearInterval(timer);$('nextBtn').disabled=true;closeConfirm();closeTimeUp();
+      $('questionArea').style.display='none';$('delay').style.display='block';
+      try{
+        const d=await api('/api/vault-quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quiz_id:state.id,answers:state.answers})});
+        $('delay').style.display='none';$('result').style.display='block';
+        $('score').textContent=`${d.score} / ${d.total}`;
+        $('resultMsg').textContent=`${d.percent}% correct${fromTimeout?' (auto-submitted when time expired)':''}`;
+        const qById=Object.fromEntries(state.questions.map(q=>[q.id,q]));
+        $('reviewWrap').innerHTML=(d.review||[]).map((r,i)=>{
+          const q=qById[r.id]||{};
+          const bg=r.isCorrect?'#ecfdf5':'#fef2f2';
+          const bd=r.isCorrect?'#a7f3d0':'#fecaca';
+          const col=r.isCorrect?'#065f46':'#991b1b';
+          const yourOpt=r.selected>=0?`${LETTERS[r.selected]}. ${escapeHtml((q.options||[])[r.selected]||'')}`:'No answer';
+          return `<div style="background:${bg};border:1px solid ${bd};border-radius:12px;padding:.85rem 1rem;"><div style="font-weight:700;color:#0f172a;margin-bottom:.25rem;">${i+1}. ${escapeHtml(q.question||'')}</div><div style="font-size:.84rem;color:${col};font-weight:700;">${r.isCorrect?'✓ Correct':'✗ Incorrect'} — Your answer: ${yourOpt}</div><div style="font-size:.84rem;color:#334155;margin-top:.2rem;">${escapeHtml(r.explanation||'')}</div></div>`;
+        }).join('');
+      }catch(e){
+        $('delay').style.display='none';$('result').style.display='block';$('score').textContent='—';$('resultMsg').textContent='Error grading quiz: '+e.message;
+      }
+    }
+    $('backToLibrary').addEventListener('click',()=>location.reload());
+    $('search').addEventListener('input',render);
+    $('clearSearch').addEventListener('click',()=>{$('search').value='';render();$('search').focus()});
+    $('search').addEventListener('keydown',e=>{if(e.key==='Escape'){$('search').value='';render()}});
+    $('randomBtn').addEventListener('click',()=>{if(quizzes.length)preview(quizzes[Math.floor(Math.random()*quizzes.length)].id)});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePreview();closeConfirm()}});
+    load();
   })()</script>
 </body>
 </html>

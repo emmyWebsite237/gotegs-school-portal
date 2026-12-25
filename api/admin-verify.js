@@ -349,7 +349,10 @@ export default async function handler(req, res) {
         .limit(1)
         .maybeSingle();
       if (error || !data) return res.status(401).json({ error: 'Unauthorized' });
-      return res.status(200).json({ success: true, token: signToken() });
+      const token = signToken();
+      const secure = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1' ? '; Secure' : '';
+      res.setHeader('Set-Cookie', `gotegs_admin_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${secure}`);
+      return res.status(200).json({ success: true, token });
     }
 
     const { data: row, error } = await supabase
@@ -363,7 +366,10 @@ export default async function handler(req, res) {
     if (!row) return res.status(404).json({ error: 'No admin_portal row exists.' });
     if (!verifyPasswordRow(row, password)) return res.status(401).json({ error: 'Incorrect password.' });
 
-    return res.status(200).json({ success: true, token: signToken() });
+    const token = signToken();
+    const secure = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1' ? '; Secure' : '';
+    res.setHeader('Set-Cookie', `gotegs_admin_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${secure}`);
+    return res.status(200).json({ success: true, token });
   } catch (err) {
     console.error('admin-verify error:', err);
     return res.status(500).json({ error: 'Server error: ' + err.message });
