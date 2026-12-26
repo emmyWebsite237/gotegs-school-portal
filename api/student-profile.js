@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'crypto';
-import { confirmStudentSession } from './student-session.js';
+import { confirmStudentSession } from './student-login.js';
 
 const BUCKET = 'student-profile-pics';
 const MAX_BYTES = 2 * 1024 * 1024;

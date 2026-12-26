@@ -4,7 +4,7 @@
     "api/lesson-note.js": {
       "includeFiles": "protected-notes/**"
     },
-    "api/vault-quiz.js": {
+    "api/quiz-code-fetch.js": {
       "includeFiles": "quizzes-vault/**"
     }
   },
@@ -107,6 +107,22 @@
     {
       "source": "/api/term-access",
       "destination": "/api/admin-verify?term_access=1"
+    },
+    {
+      "source": "/api/student-session",
+      "destination": "/api/student-login?mode=session"
+    },
+    {
+      "source": "/api/vault-quiz",
+      "destination": "/api/quiz-code-fetch?vault=1"
+    },
+    {
+      "source": "/api/list-quiz-codes",
+      "destination": "/api/create-quiz-code?action=list"
+    },
+    {
+      "source": "/api/verify-testimonial",
+      "destination": "/api/verify-result?type=testimonial"
     },
     {
       "source": "/lesson-notes/:path*",

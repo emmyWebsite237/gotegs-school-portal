@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { confirmStudentSession } from './student-session.js';
-import { readCookie } from './student-login.js';
+import { confirmStudentSession, readCookie } from './student-login.js';
 
 function verifyAdminCookie(req) {
   try {

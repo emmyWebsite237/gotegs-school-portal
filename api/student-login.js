@@ -87,8 +87,45 @@ async function getProfilePathAndUrl(supabase, table, studentId, pin) {
   return { path, url: signed.error ? null : (signed.data?.signedUrl || null) };
 }
 
+export async function confirmStudentSession(req) {
+  const token = readCookie(req, COOKIE_NAME);
+  if (!token) return null;
+  const payload = verifySignedToken(token);
+  if (!payload) return null;
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+
+  const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const table = payload.sec === 'sss_students' ? 'sss_students' : 'jss_students';
+  const selectCols = table === 'sss_students' ? 'student_id, full_name, class, dept' : 'student_id, full_name, class';
+  const { data, error } = await supabase
+    .from(table)
+    .select(selectCols)
+    .eq('student_id', payload.sub)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return {
+    student_id: data.student_id,
+    full_name: data.full_name,
+    class: data.class,
+    dept: data.dept || null,
+    section: table,
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
+  if (String(req.query?.mode || '') === 'session') {
+    if (req.method === 'POST' || req.method === 'DELETE') {
+      clearSessionCookie(res);
+      return res.status(200).json({ authenticated: false, logged_out: true });
+    }
+    const student = await confirmStudentSession(req);
+    if (!student) {
+      return res.status(401).json({ authenticated: false, error: 'Active student session required.' });
+    }
+    return res.status(200).json({ authenticated: true, student });
+  }
   try {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return res.status(500).json({ error: "Server misconfigured: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing in Vercel's Environment Variables." });
