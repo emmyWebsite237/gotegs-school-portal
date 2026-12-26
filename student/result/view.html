@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title>Result | Go-Tegs International School</title>
   <link rel="stylesheet" href="/assets/css/portal.css" />
   <link rel="stylesheet" href="/assets/css/report.css" />
@@ -11,13 +11,20 @@
 <style>
 body.student-shell-page{display:block;padding:0;align-items:stretch;}
 .report-wrap{box-sizing:border-box;width:calc(100% - var(--portal-rail-width));max-width:none;margin-left:var(--portal-rail-width)!important;padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem!important;}
-.report-card:not(.canvas-clone){width:100%;max-width:850px;margin:0 auto;box-sizing:border-box;}
-@media(max-width:960px){.report-wrap{width:100%;margin-left:0!important;padding:1rem .65rem 2rem!important}.report-card:not(.canvas-clone){width:100%;max-width:100%;zoom:1;overflow-x:auto}}
+#reportMount{width:100%;max-width:850px;margin:0 auto;position:relative;overflow:visible;}
+.report-card:not(.canvas-clone){width:850px;min-width:850px;max-width:850px;margin:0 auto;box-sizing:border-box;transform-origin:top left;}
+.mobile-zoom-hint{display:none;text-align:center;font-size:.82rem;color:#475569;margin:.4rem 0 .85rem;font-weight:500;}
+@media(max-width:960px){
+  .report-wrap{width:100%;margin-left:0!important;padding:1rem .5rem 6rem!important;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .report-card:not(.canvas-clone){margin:0;}
+  .mobile-zoom-hint{display:block;}
+}
 </style>
 </head>
 <body class="student-shell-page">
   <div id="navbar-placeholder"></div>
   <div class="report-wrap">
+    <p class="mobile-zoom-hint">Fitted to your screen — pinch with two fingers to zoom in and read clearly.</p>
     <div id="reportMount"></div>
 
     <div class="report-actions">
@@ -34,6 +41,27 @@ body.student-shell-page{display:block;padding:0;align-items:stretch;}
     const raw = sessionStorage.getItem('gotegs_result_data');
     let studentData = null;
 
+    function fitReportSheet() {
+      const mount = document.getElementById('reportMount');
+      const card = document.getElementById('pdfArea');
+      if (!mount || !card || card.classList.contains('canvas-clone')) return;
+      const avail = mount.clientWidth || (window.innerWidth - 16);
+      const baseW = 850;
+      if (avail > 0 && avail < baseW) {
+        const scale = avail / baseW;
+        card.style.transform = `scale(${scale.toFixed(4)})`;
+        card.style.transformOrigin = 'top left';
+        const fullH = Math.max(1160, card.scrollHeight);
+        mount.style.height = `${Math.ceil(fullH * scale)}px`;
+        mount.style.maxWidth = `${avail}px`;
+      } else {
+        card.style.transform = '';
+        card.style.transformOrigin = '';
+        mount.style.height = '';
+        mount.style.maxWidth = '850px';
+      }
+    }
+
     if (!raw) {
       window.location.href = '/student/result/index.html';
     } else {
@@ -43,6 +71,14 @@ body.student-shell-page{display:block;padding:0;align-items:stretch;}
         season: studentData.result_season || 'christmas',
         cardId: 'pdfArea'
       });
+      requestAnimationFrame(() => {
+        fitReportSheet();
+        if (window.GoTegsReport.waitForCardAssets) {
+          window.GoTegsReport.waitForCardAssets(document.getElementById('pdfArea')).then(fitReportSheet).catch(() => {});
+        }
+      });
+      window.addEventListener('resize', fitReportSheet);
+      window.addEventListener('orientationchange', () => setTimeout(fitReportSheet, 120));
     }
 
     async function generatePDFBlob() {

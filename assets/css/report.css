@@ -446,30 +446,7 @@ body {
   box-shadow: none !important;
 }
 
+/* Keep desktop 850px A4 geometry intact on mobile (scaled cleanly via fitReportSheet so pinch-to-zoom works smoothly!) */
 @media screen and (max-width: 720px) {
-  .report-card:not(.canvas-clone) {
-    padding: 26px 20px 34px;
-    min-height: auto;
-  }
-  .report-card:not(.canvas-clone) .report-header {
-    flex-direction: column;
-    text-align: center;
-  }
-  .report-card:not(.canvas-clone) .header-text {
-    padding-right: 0;
-  }
-  .report-card:not(.canvas-clone) .school-name {
-    font-size: 32px;
-  }
-  .report-card:not(.canvas-clone) .info-grid {
-    grid-template-columns: 1fr;
-  }
-  .report-card:not(.canvas-clone) .bottom-wrap {
-    flex-direction: column;
-  }
-  .report-card:not(.canvas-clone) .comments-table,
-  .report-card:not(.canvas-clone) .summary-table {
-    width: 100%;
-  }
-  .report-wrap { overflow-x: hidden; }
+  .report-wrap { overflow-x: auto; }
 }
