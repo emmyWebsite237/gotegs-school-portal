@@ -15,14 +15,26 @@
   }
 
   function extractTopicTitle(sec, badge, idx) {
-    const topicCardH3 = sec.querySelector('.note-topic-card h3');
-    const headingEl = topicCardH3 || sec.querySelector('h2, h3, .note-week-title');
-    let title = cleanText(headingEl ? headingEl.textContent : `Topic ${idx + 1}`);
+    const topicCardHeading = sec.querySelector('.note-topic-card h2, .note-topic-card h3');
+    const headingEl = topicCardHeading || sec.querySelector('h2, h3, .note-week-title');
+    let title = cleanText(headingEl ? headingEl.textContent : `Week ${idx + 1}`);
     title = title.replace(/^TOPIC:\s*/i, '').trim();
     if (badge && title.toLowerCase().startsWith(badge.toLowerCase())) {
       title = title.slice(badge.length).replace(/^[\s:—–-]+/, '').trim() || badge;
     }
     return title || badge;
+  }
+
+  function toShortWk(badge, idx) {
+    const m = String(badge || '').match(/(\d+)/);
+    if (m) return `Wk${m[1]}`;
+    const wordMap = {
+      one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+      seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+    };
+    const wm = String(badge || '').toLowerCase().match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/);
+    if (wm) return `Wk${wordMap[wm[1]]}`;
+    return `Wk${idx + 1}`;
   }
 
   function boot() {
@@ -50,9 +62,11 @@
 
     const schemeCard = noteDoc.querySelector('.note-scheme-card');
     const docHeader = noteDoc.querySelector('.note-doc-header');
+    const heroH1 = document.querySelector('.note-card-hero h1');
     const subjectTitle = cleanText(
+      (heroH1 && heroH1.textContent) ||
       (docHeader && docHeader.querySelector('h1, h2') && docHeader.querySelector('h1, h2').textContent) ||
-      document.title.replace(/\|.*$/, '')
+      document.title.replace(/[—|].*$/, '')
     );
 
     const pathMatch = noteKey.match(/(jss|sss)\/(jss[1-3]|sss[1-3])\/(term[1-3])/i);
@@ -63,28 +77,20 @@
       ? `/lesson-notes/${pathMatch[1].toLowerCase()}/${pathMatch[2].toLowerCase()}/${pathMatch[3].toLowerCase()}.html`
       : '/student/lesson-notes/index.html';
 
-    const topics = [];
-    if (schemeCard) {
-      topics.push({
-        id: 'overview',
-        badge: 'Overview',
-        title: 'Scheme of Work & Term Syllabus',
-        element: schemeCard,
-        minutes: estimateMinutes(schemeCard),
-      });
-    }
-
-    weekSections.forEach((sec, idx) => {
+    // Build ONLY Week topics (Scheme of Work sits directly on the selection Hub page!)
+    const topics = weekSections.map((sec, idx) => {
       const badgeEl = sec.querySelector('.note-week-badge');
-      const badge = cleanText(badgeEl ? badgeEl.textContent : `Week ${idx + 1}`);
-      const title = extractTopicTitle(sec, badge, idx);
-      topics.push({
-        id: `topic-${idx + 1}`,
-        badge,
+      const rawBadge = cleanText(badgeEl ? badgeEl.textContent : `Week ${idx + 1}`);
+      const shortWk = toShortWk(rawBadge, idx);
+      const title = extractTopicTitle(sec, rawBadge, idx);
+      return {
+        id: `wk${idx + 1}`,
+        badge: shortWk,
+        fullBadge: rawBadge,
         title,
         element: sec,
         minutes: estimateMinutes(sec),
-      });
+      };
     });
 
     const totalMinutes = topics.reduce((acc, t) => acc + t.minutes, 0);
@@ -94,10 +100,10 @@
     const wrap = document.createElement('div');
     wrap.className = 'gtr-wrap';
 
-    // -------- VIEW A: Topic Index Hub --------
+    // -------- VIEW A: Scheme of Work + Wk1/Wk2 Button Hub --------
     const hub = document.createElement('section');
     hub.className = 'gtr-hub';
-    hub.setAttribute('aria-label', 'Subject Topic Hub');
+    hub.setAttribute('aria-label', 'Scheme of Work and Week Selector');
     hub.innerHTML = `
       <div class="gtr-hub-hero">
         <div>
@@ -106,7 +112,7 @@
             <span class="gtr-hub-kicker">${termLabel}</span>
           </div>
           <h1>${subjectTitle}</h1>
-          <p>${topics.length} separated study topics (~${totalMinutes} min total). Open one topic at a time for focused reading without endless scrolling.</p>
+          <p>${topics.length} weekly topics (~${totalMinutes} min total). Review the Scheme of Work below, then tap any <strong>Wk</strong> button to open just that topic for studying and writing.</p>
         </div>
         <div class="gtr-hub-progress-box">
           <div class="gtr-hub-progress-top">
@@ -116,29 +122,28 @@
           <div class="gtr-progress-track">
             <div class="gtr-progress-fill" id="gtrHubFill"></div>
           </div>
-          <button type="button" class="gtr-resume-btn" id="gtrResumeBtn">Start Topic 1 &rarr;</button>
+          <button type="button" class="gtr-resume-btn" id="gtrResumeBtn">Open Wk1 &rarr;</button>
         </div>
       </div>
-      <div class="gtr-hub-grid" id="gtrHubGrid"></div>
+      <div class="gtr-hub-scheme" id="gtrHubScheme"></div>
+      <div class="gtr-wk-section-head">
+        <h2>Select a Week Topic</h2>
+        <span>Tap a week button below to open that single note. To switch weeks, return to this page.</span>
+      </div>
+      <div class="gtr-wk-grid" id="gtrHubGrid"></div>
     `;
 
-    // -------- VIEW B: Focused Single-Topic Reader --------
+    // Move the Scheme of Work directly onto the Hub page (first thing below hero!)
+    const hubSchemeHost = hub.querySelector('#gtrHubScheme');
+    if (schemeCard) {
+      hubSchemeHost.appendChild(schemeCard);
+    } else {
+      hubSchemeHost.classList.add('gtr-hidden');
+    }
+
+    // -------- VIEW B: Focused Single-Week Topic Page (No Sidebar, No Prev/Next!) --------
     const reader = document.createElement('div');
-    reader.className = 'gtr-reader gtr-hidden';
-
-    const sidebar = document.createElement('aside');
-    sidebar.className = 'gtr-sidebar';
-    sidebar.setAttribute('aria-label', 'Lesson Topics');
-    sidebar.innerHTML = `
-      <div class="gtr-sidebar-head">
-        <strong>${subjectTitle}</strong>
-        <button type="button" class="gtr-hub-return-btn" id="gtrBackHubSide">&larr; All Topics Hub</button>
-      </div>
-      <div class="gtr-progress-track" style="margin-bottom:0.85rem;">
-        <div class="gtr-progress-fill" id="gtrSideFill"></div>
-      </div>
-      <nav class="gtr-topic-list" id="gtrTopicList"></nav>
-    `;
+    reader.className = 'gtr-reader gtr-reader--single gtr-hidden';
 
     const mainCol = document.createElement('div');
     mainCol.className = 'gtr-main';
@@ -147,8 +152,7 @@
     toolbar.className = 'gtr-toolbar';
     toolbar.innerHTML = `
       <div class="gtr-toolbar-left">
-        <button type="button" class="gtr-hub-return-btn" id="gtrBackHubTop">&larr; All Topics</button>
-        <button type="button" class="gtr-mobile-toggle" id="gtrMobileToggle">Switch Topic</button>
+        <button type="button" class="gtr-hub-return-btn" id="gtrBackHubTop">&larr; Back to Weeks &amp; Scheme</button>
       </div>
       <div class="gtr-toolbar-right">
         <span class="gtr-pill" id="gtrCurrentBadge"></span>
@@ -162,19 +166,18 @@
     sheet.className = 'gtr-sheet';
 
     const footerNav = document.createElement('div');
-    footerNav.className = 'gtr-footer-nav';
+    footerNav.className = 'gtr-footer-nav gtr-footer-nav--single';
     footerNav.innerHTML = `
-      <button type="button" class="gtr-nav-btn" id="gtrPrevBtn">&larr; Previous Topic</button>
+      <button type="button" class="gtr-nav-btn" id="gtrBackHubBottom">&larr; Back to Week Selection</button>
       <button type="button" class="gtr-complete-btn" id="gtrDoneBtn">Mark Topic Read</button>
-      <button type="button" class="gtr-nav-btn gtr-nav-btn--primary" id="gtrNextBtn">Next Topic &rarr;</button>
     `;
 
+    if (docHeader) docHeader.classList.add('gtr-hidden');
     const pageHost = noteDoc.closest('.note-page-shell') || noteDoc.parentNode;
     sheet.appendChild(noteDoc);
     sheet.appendChild(footerNav);
     mainCol.appendChild(toolbar);
     mainCol.appendChild(sheet);
-    reader.appendChild(sidebar);
     reader.appendChild(mainCol);
 
     wrap.appendChild(hub);
@@ -195,14 +198,9 @@
     const hubPct = hub.querySelector('#gtrHubPct');
     const hubFill = hub.querySelector('#gtrHubFill');
     const resumeBtn = hub.querySelector('#gtrResumeBtn');
-    const sideFill = sidebar.querySelector('#gtrSideFill');
-    const listEl = sidebar.querySelector('#gtrTopicList');
     const curBadge = toolbar.querySelector('#gtrCurrentBadge');
     const readTime = toolbar.querySelector('#gtrReadTime');
-    const prevBtn = footerNav.querySelector('#gtrPrevBtn');
-    const nextBtn = footerNav.querySelector('#gtrNextBtn');
     const doneBtn = footerNav.querySelector('#gtrDoneBtn');
-    const mobileToggle = toolbar.querySelector('#gtrMobileToggle');
 
     let activeIndex = -1;
     let fontScale = 1;
@@ -210,16 +208,15 @@
     function updateProgressUi() {
       const total = topics.length;
       const done = topics.filter(t => doneSet.has(t.id)).length;
-      const pct = Math.round((done / total) * 100);
+      const pct = total ? Math.round((done / total) * 100) : 0;
       hubPct.textContent = `${done}/${total} (${pct}%)`;
       hubFill.style.width = `${pct}%`;
-      sideFill.style.width = `${pct}%`;
 
       const nextUnread = topics.findIndex(t => !doneSet.has(t.id));
       if (nextUnread === -1) {
-        resumeBtn.textContent = 'Review from Start →';
+        resumeBtn.textContent = 'Review Wk1 →';
       } else if (done === 0) {
-        resumeBtn.textContent = 'Start Reading →';
+        resumeBtn.textContent = `Open ${topics[0].badge} →`;
       } else {
         resumeBtn.textContent = `Resume ${topics[nextUnread].badge} →`;
       }
@@ -230,63 +227,36 @@
       hubGrid.innerHTML = '';
       topics.forEach((t, idx) => {
         const isDone = doneSet.has(t.id);
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'gtr-card' + (isDone ? ' is-done' : '');
-        card.innerHTML = `
-          <div>
-            <div class="gtr-card-top">
-              <span class="gtr-card-badge">${t.badge}</span>
-              <span class="gtr-card-status">${isDone ? '✓ Completed' : 'Unread'}</span>
-            </div>
-            <h3>${t.title}</h3>
-          </div>
-          <div class="gtr-card-meta">
-            <span>~${t.minutes} min read</span>
-            <span class="gtr-card-open">Open topic &rarr;</span>
-          </div>
-        `;
-        card.addEventListener('click', () => openTopic(idx));
-        hubGrid.appendChild(card);
-      });
-    }
-
-    function renderSidebar() {
-      updateProgressUi();
-      listEl.innerHTML = '';
-      topics.forEach((t, idx) => {
-        const isDone = doneSet.has(t.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'gtr-topic-btn' + (idx === activeIndex ? ' is-active' : '') + (isDone ? ' is-done' : '');
-        const num = isDone ? '✓' : (t.id === 'overview' ? '§' : String(idx));
+        btn.className = 'gtr-wk-btn' + (isDone ? ' is-done' : '');
         btn.innerHTML = `
-          <span class="gtr-topic-num">${num}</span>
-          <span class="gtr-topic-meta">
-            <span class="gtr-topic-label">${t.badge}</span>
-            <span class="gtr-topic-title">${t.title}</span>
+          <span class="gtr-wk-pill">${t.badge}</span>
+          <span class="gtr-wk-body">
+            <span class="gtr-wk-title">${t.title}</span>
+            <span class="gtr-wk-meta">~${t.minutes} min read${isDone ? ' &bull; &#10003; Read' : ''}</span>
           </span>
+          <span class="gtr-wk-arrow" aria-hidden="true">${isDone ? '&#10003;' : '&rarr;'}</span>
         `;
-        btn.addEventListener('click', () => {
-          openTopic(idx);
-          sidebar.classList.remove('is-open');
-        });
-        listEl.appendChild(btn);
+        btn.addEventListener('click', () => openTopic(idx, true));
+        hubGrid.appendChild(btn);
       });
     }
 
-    function showHub() {
+    function showHub(pushHist) {
       activeIndex = -1;
       reader.classList.add('gtr-hidden');
       hub.classList.remove('gtr-hidden');
-      if (history.replaceState) {
-        history.replaceState(null, '', location.pathname + location.search);
+      if (pushHist && history.pushState) {
+        history.pushState({ view: 'hub' }, '', location.pathname + location.search);
+      } else if (history.replaceState && location.hash) {
+        history.replaceState({ view: 'hub' }, '', location.pathname + location.search);
       }
       renderHub();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openTopic(idx) {
+    function openTopic(idx, pushHist) {
       if (idx < 0 || idx >= topics.length) return;
       activeIndex = idx;
       const cur = topics[activeIndex];
@@ -294,49 +264,41 @@
       hub.classList.add('gtr-hidden');
       reader.classList.remove('gtr-hidden');
 
-      if (docHeader) {
-        docHeader.classList.toggle('gtr-hidden', cur.id !== 'overview');
-      }
       topics.forEach((t, i) => {
         t.element.classList.toggle('gtr-hidden', i !== activeIndex);
       });
 
-      curBadge.textContent = cur.badge;
+      curBadge.textContent = `${cur.badge} • ${cur.fullBadge}`;
       readTime.textContent = `~${cur.minutes} min read`;
-      prevBtn.disabled = activeIndex === 0;
-      nextBtn.disabled = activeIndex === topics.length - 1;
-      nextBtn.textContent = activeIndex === topics.length - 1 ? 'End of Note' : 'Next Topic →';
 
       const isDone = doneSet.has(cur.id);
       doneBtn.classList.toggle('is-done', isDone);
-      doneBtn.textContent = isDone ? '✓ Marked Read' : 'Mark Topic Read';
+      doneBtn.textContent = isDone ? '✓ Marked Read' : `Mark ${cur.badge} Read`;
 
-      if (history.replaceState) {
-        history.replaceState(null, '', `#${cur.id}`);
+      if (pushHist && history.pushState) {
+        history.pushState({ view: 'topic', id: cur.id }, '', `#${cur.id}`);
       }
-      renderSidebar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     resumeBtn.addEventListener('click', () => {
       const nextUnread = topics.findIndex(t => !doneSet.has(t.id));
-      openTopic(nextUnread >= 0 ? nextUnread : 0);
+      openTopic(nextUnread >= 0 ? nextUnread : 0, true);
     });
 
-    sidebar.querySelector('#gtrBackHubSide').addEventListener('click', showHub);
-    toolbar.querySelector('#gtrBackHubTop').addEventListener('click', showHub);
-    prevBtn.addEventListener('click', () => openTopic(activeIndex - 1));
-    nextBtn.addEventListener('click', () => {
-      if (activeIndex < topics.length - 1) openTopic(activeIndex + 1);
-    });
+    toolbar.querySelector('#gtrBackHubTop').addEventListener('click', () => showHub(true));
+    footerNav.querySelector('#gtrBackHubBottom').addEventListener('click', () => showHub(true));
     doneBtn.addEventListener('click', () => {
-      const id = topics[activeIndex].id;
-      if (doneSet.has(id)) doneSet.delete(id);
-      else doneSet.add(id);
+      const cur = topics[activeIndex];
+      if (!cur) return;
+      if (doneSet.has(cur.id)) doneSet.delete(cur.id);
+      else doneSet.add(cur.id);
       saveProgress();
-      openTopic(activeIndex);
+      const isDone = doneSet.has(cur.id);
+      doneBtn.classList.toggle('is-done', isDone);
+      doneBtn.textContent = isDone ? '✓ Marked Read' : `Mark ${cur.badge} Read`;
+      updateProgressUi();
     });
-    mobileToggle.addEventListener('click', () => sidebar.classList.toggle('is-open'));
 
     toolbar.querySelector('#gtrFontDown').addEventListener('click', () => {
       fontScale = Math.max(0.88, +(fontScale - 0.08).toFixed(2));
@@ -347,20 +309,25 @@
       sheet.style.setProperty('--gtr-font-scale', fontScale);
     });
 
+    window.addEventListener('popstate', () => {
+      const h = location.hash.replace(/^#/, '');
+      const idx = h ? topics.findIndex(t => t.id === h) : -1;
+      if (idx >= 0) openTopic(idx, false);
+      else showHub(false);
+    });
+
     document.addEventListener('keydown', (e) => {
       if (activeIndex < 0) return;
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
-      if (e.key === 'ArrowRight' && activeIndex < topics.length - 1) openTopic(activeIndex + 1);
-      if (e.key === 'ArrowLeft' && activeIndex > 0) openTopic(activeIndex - 1);
-      if (e.key === 'Escape') showHub();
+      if (e.key === 'Escape') showHub(true);
     });
 
     const hash = location.hash.replace(/^#/, '');
-    const initialIdx = hash ? topics.findIndex(t => t.id === hash) : -1;
+    const initialIdx = hash ? topics.findIndex(t => t.id === hash || hash === `topic-${topics.indexOf(t) + 1}`) : -1;
     if (initialIdx >= 0) {
-      openTopic(initialIdx);
+      openTopic(initialIdx, false);
     } else {
-      showHub();
+      showHub(false);
     }
   }
 
