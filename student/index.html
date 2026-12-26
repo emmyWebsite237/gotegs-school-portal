@@ -574,14 +574,46 @@
       const KEY = 'gotegs_student_session';
       const dismissKey = id => `gotegs_profile_setup_dismissed:${String(id||'').toUpperCase()}`;
       
-      // Auto-redirect if already signed in
+      const urlParams = new URLSearchParams(window.location.search);
+      const isLoginRequired = urlParams.get('reason') === 'login_required';
+      const rawNext = urlParams.get('next') || '';
+      const safeNextInit = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
+
+      // Auto-redirect only when NOT bounced by server cookie check;
+      // if bounced with reason=login_required, silently refresh the HttpOnly cookie if possible.
       const raw = localStorage.getItem(KEY);
-      if (raw) {
+      if (raw && !isLoginRequired) {
         try {
           const s = JSON.parse(raw);
           if (s.lastActivity && (Date.now() - s.lastActivity) < (5 * 60 * 60 * 1000)) {
             window.location.replace('/student/dashboard.html');
             return;
+          }
+        } catch {
+          localStorage.removeItem(KEY);
+        }
+      } else if (raw && isLoginRequired) {
+        try {
+          const s = JSON.parse(raw);
+          if (s && s.student_id && s.pin) {
+            fetch('/api/student-login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ student_id: s.student_id, pin: s.pin })
+            }).then(r => {
+              if (r.ok && safeNextInit) {
+                s.lastActivity = Date.now();
+                localStorage.setItem(KEY, JSON.stringify(s));
+                window.location.replace(safeNextInit);
+              } else if (r.ok) {
+                window.location.replace('/student/dashboard.html');
+              } else {
+                localStorage.removeItem(KEY);
+              }
+            }).catch(() => {});
+          } else {
+            localStorage.removeItem(KEY);
           }
         } catch {
           localStorage.removeItem(KEY);
@@ -666,8 +698,7 @@
         }
       });
 
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('reason') === 'login_required') {
+      if (isLoginRequired) {
         setMsg(msg, 'Sign in with your Student ID and PIN to access that protected lesson note.', true);
       }
 

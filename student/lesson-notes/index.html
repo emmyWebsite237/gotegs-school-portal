@@ -170,6 +170,20 @@
         window.location.replace('/student/index.html');
         return;
       }
+
+      // Ensure the HttpOnly server session cookie exists before the student clicks a Term link
+      fetch('/api/student-session', { credentials: 'same-origin', cache: 'no-store' })
+        .then(r => {
+          if (r.status === 401 && session.student_id && session.pin) {
+            return fetch('/api/student-login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ student_id: session.student_id, pin: session.pin })
+            }).catch(() => {});
+          }
+        })
+        .catch(() => {});
       
       const sectionFolder = session.section === 'sss_students' ? 'sss' : 'jss';
       const classFolder = (session.class || '').replace(/\s+/g, '').toLowerCase();
